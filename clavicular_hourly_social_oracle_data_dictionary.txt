@@ -1,0 +1,30 @@
+Synthetic hourly oracle-style dataset for Clavicular
+Period: 2025-04-01 00:00 UTC to 2026-03-31 23:00 UTC
+Rows: 8,760 hourly observations
+
+Notes
+- This dataset is synthetic and scenario-based, not scraped from live platforms.
+- It was generated to look plausible for product design, simulation, and backtesting.
+- The final fair_price_usd column is a derived synthetic fair price produced from level_score and momentum_score.
+
+Main column groups
+1) Raw platform metrics
+- instagram_* : follower base, hourly follower changes, content output, impressions, engagements, saves
+- x_*         : follower base, hourly follower changes, post count, impressions, engagements, mentions, reposts
+- tiktok_*    : follower base, hourly follower changes, posts, views, engagements, shares
+- youtube_*   : subscriber base, hourly subscriber changes, uploads, views, engagements, watch time
+
+2) Cross-platform / quality inputs
+- google_trends_score
+- brand_mentions_1h
+- anomaly_risk_score
+- event_regime
+
+3) Smoothed features used for pricing
+- *_24h_avg columns
+
+4) Pricing outputs
+- level_score
+- momentum_score
+- normalized_popularity_score
+- fair_price_usd

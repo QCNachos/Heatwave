@@ -1,0 +1,2 @@
+[console_scripts]
+bottraders = bottraders.cli:app

@@ -1,0 +1,21 @@
+node_modules
+.next
+out
+dist
+__pycache__
+*.py[cod]
+.pytest_cache
+*.db
+*.db-journal
+.env
+.env.local
+apps/api/var
+apps/api/.venv
+.DS_Store
+
+# Solana / Anchor (Rust workspace under solana/)
+solana/target/
+solana/.anchor/
+solana/test-ledger/
+*.so
+bottraders/.keys/

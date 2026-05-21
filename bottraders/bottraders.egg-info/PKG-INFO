@@ -1,0 +1,12 @@
+Metadata-Version: 2.4
+Name: bottraders
+Version: 0.1.0
+Summary: Heatwave local/devnet bot trader service
+Requires-Python: >=3.11
+Requires-Dist: apscheduler<4,>=3.10
+Requires-Dist: typer<1,>=0.12
+Requires-Dist: sqlalchemy<3,>=2.0
+Requires-Dist: requests<3,>=2.31
+Requires-Dist: solana<1,>=0.34
+Requires-Dist: solders<1,>=0.21
+Requires-Dist: base58<3,>=2.1

@@ -1,0 +1,71 @@
+Clavicular Hourly Social Oracle + OHLCV Data Dictionary
+
+Dataset period:
+- 2025-04-01 00:00 UTC to 2026-03-31 23:00 UTC
+- 8,760 hourly rows
+
+Important:
+- Synthetic modeled data for product design, UI development, backtesting, and protocol simulation.
+- This is not scraped historical platform data.
+- The dataset is structured so raw social metrics drive derived signals, derived signals drive the oracle price, and market OHLCV trades around/deviates from the oracle.
+
+Core raw social metrics:
+- instagram_followers
+- instagram_new_followers_1h
+- instagram_posts_1h
+- instagram_impressions_1h
+- instagram_engagements_1h
+- instagram_engagement_rate
+- instagram_saves_1h
+- x_followers
+- x_new_followers_1h
+- x_posts_1h
+- x_impressions_1h
+- x_engagements_1h
+- x_engagement_rate
+- x_mentions_1h
+- x_reposts_1h
+- tiktok_followers
+- tiktok_new_followers_1h
+- tiktok_posts_1h
+- tiktok_views_1h
+- tiktok_engagements_1h
+- tiktok_engagement_rate
+- tiktok_shares_1h
+- youtube_subscribers
+- youtube_new_subscribers_1h
+- youtube_uploads_1h
+- youtube_views_1h
+- youtube_engagements_1h
+- youtube_engagement_rate
+- youtube_watch_time_hours_1h
+- google_trends_score
+- brand_mentions_1h
+
+Derived oracle fields:
+- *_24h_avg columns: rolling 24-hour smoothed inputs.
+- anomaly_risk_score: synthetic risk score for suspicious or unstable data.
+- level_score: longer-term social footprint score.
+- momentum_score: near-term attention / acceleration score.
+- normalized_popularity_score: smoothed 66.66% level / 33.33% momentum index.
+- fair_price_usd: oracle-derived fair price using nonlinear price transform.
+
+Market OHLCV fields:
+- market_price_dislocation_state: none, short_premium, short_discount, persistent_premium, persistent_discount.
+- market_open_usd: hourly market open price.
+- market_high_usd: hourly market high price.
+- market_low_usd: hourly market low price.
+- market_close_usd: hourly market close/mark price.
+- oracle_basis_pct: ((market_close_usd / fair_price_usd) - 1) * 100.
+- market_volume_usd: estimated hourly traded notional.
+- market_volume_contracts: estimated hourly contracts = volume / market close.
+- trade_count_1h: estimated count of trades in the hour.
+- open_interest_usd: estimated hour-end notional open interest.
+- market_return_1h_pct: market close-to-close hourly return.
+- oracle_return_1h_pct: oracle fair-price hourly return.
+
+Protocol interpretation:
+- fair_price_usd = oracle fair anchor.
+- market_close_usd = mark/traded price.
+- oracle_basis_pct = premium/discount of the traded market versus oracle.
+- Market price intentionally deviates from the oracle during short and persistent dislocation windows.

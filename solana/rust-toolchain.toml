@@ -1,0 +1,4 @@
+[toolchain]
+# Cargo must parse crates using edition 2024 (e.g. `toml_datetime` pulled by Anchor CLI paths).
+channel = "1.85"
+profile = "minimal"

@@ -1,0 +1,7 @@
+apscheduler<4,>=3.10
+typer<1,>=0.12
+sqlalchemy<3,>=2.0
+requests<3,>=2.31
+solana<1,>=0.34
+solders<1,>=0.21
+base58<3,>=2.1

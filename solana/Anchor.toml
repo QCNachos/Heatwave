@@ -1,0 +1,26 @@
+[features]
+resolution = true
+skip-lint = false
+
+[toolchain]
+anchor_version = "0.32.1"
+solana_version = "2.1.0"
+
+[programs.localnet]
+heatwave = "Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS"
+
+[programs.devnet]
+heatwave = "Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS"
+
+[registry]
+url = "https://api.apr.dev"
+
+[provider]
+cluster = "Devnet"
+wallet = "~/.config/solana/id.json"
+
+[workspace]
+members = ["programs/*"]
+
+[scripts]
+test = "cargo test -p heatwave"
