@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { apiPost } from "@/lib/api";
 import type { Position } from "@/lib/types";
 
@@ -9,17 +10,33 @@ type Props = {
 };
 
 export function OpenPositions({ positions, onChanged }: Props) {
+  const [closingId, setClosingId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const inFlight = useRef(false);
+
   const closeOne = async (id: string) => {
-    await apiPost("/api/trade/close", { positionId: id });
-    onChanged?.();
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("hw-sim-tick"));
+    if (inFlight.current || closingId) return;
+    inFlight.current = true;
+    setClosingId(id);
+    setError(null);
+    try {
+      await apiPost("/api/trade/close", { positionId: id });
+      onChanged?.();
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("hw-sim-tick"));
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Close failed");
+    } finally {
+      inFlight.current = false;
+      setClosingId(null);
     }
   };
 
   return (
     <div className="rounded-xl border border-border bg-card p-4">
       <h3 className="text-sm font-semibold text-foreground">Open positions</h3>
+      {error ? <p className="mt-2 text-xs text-red-600">{error}</p> : null}
       {!positions.length ? (
         <p className="mt-3 text-sm text-muted">No open positions.</p>
       ) : (
@@ -62,10 +79,11 @@ export function OpenPositions({ positions, onChanged }: Props) {
                     <td className="text-right">
                       <button
                         type="button"
+                        disabled={closingId === p.id}
                         onClick={() => void closeOne(p.id)}
-                        className="rounded-lg border border-border px-2 py-1 text-xs font-medium hover:bg-background"
+                        className="rounded-lg border border-border px-2 py-1 text-xs font-medium hover:bg-background disabled:opacity-50"
                       >
-                        Close
+                        {closingId === p.id ? "Closing…" : "Close"}
                       </button>
                     </td>
                   </tr>
