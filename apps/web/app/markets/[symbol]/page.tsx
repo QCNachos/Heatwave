@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Check, Pause, Play, RefreshCw } from "lucide-react";
@@ -56,14 +56,18 @@ export default function MarketSymbolPage() {
   const [selectedPlatform, setSelectedPlatform] = useState("instagram");
   const [socialHistory, setSocialHistory] = useState<SocialMetricPoint[]>([]);
   const [socialMetric, setSocialMetric] = useState<keyof Omit<SocialMetricPoint, "time" | "timestampUtc" | "source" | "status">>("followers");
+  const refreshSeq = useRef(0);
 
   const refresh = useCallback(async () => {
     if (!symbol) return;
+    const seq = ++refreshSeq.current;
     setLoadError(false);
     try {
       const d = await apiGet<MarketDetail>(`/api/markets/${symbol}`);
+      if (seq !== refreshSeq.current) return;
       setDetail(d);
     } catch {
+      if (seq !== refreshSeq.current) return;
       setDetail(null);
       setLoadError(true);
       return;
@@ -75,21 +79,28 @@ export default function MarketSymbolPage() {
         const c = await apiGet<{ candles: Candle[] }>(
           `/api/markets/${symbol}/candles?interval=${encodeURIComponent(interval)}`
         );
+        if (seq !== refreshSeq.current) return;
         setCandles(c.candles || []);
         const t = await apiGet<{ trades: typeof trades }>(`/api/markets/${symbol}/recent-trades`);
+        if (seq !== refreshSeq.current) return;
         setTrades(t.trades || []);
       } else {
+        if (seq !== refreshSeq.current) return;
         setCandles([]);
         setTrades([]);
       }
     } catch {
+      if (seq !== refreshSeq.current) return;
       setCandles([]);
       setTrades([]);
     }
 
     try {
-      setPortfolio(await apiGet<PortfolioResponse>("/api/portfolio"));
+      const portfolioData = await apiGet<PortfolioResponse>("/api/portfolio");
+      if (seq !== refreshSeq.current) return;
+      setPortfolio(portfolioData);
     } catch {
+      if (seq !== refreshSeq.current) return;
       setPortfolio(null);
     }
   }, [symbol, interval]);
@@ -116,10 +127,21 @@ export default function MarketSymbolPage() {
 
   useEffect(() => {
     if (symbol !== "RAIN") return;
-    const id = window.setInterval(async () => {
-      await apiPostAuth("/api/oracle/RAIN/refresh");
-      await refresh();
-    }, 2500);
+    let inFlight = false;
+    const poll = async () => {
+      if (inFlight) return;
+      inFlight = true;
+      try {
+        await apiGet("/api/oracle/RAIN/status");
+        await refresh();
+      } catch {
+        /* status poll is best-effort; manual refresh still available */
+      } finally {
+        inFlight = false;
+      }
+    };
+    void poll();
+    const id = window.setInterval(poll, 30_000);
     return () => window.clearInterval(id);
   }, [refresh, symbol]);
 
