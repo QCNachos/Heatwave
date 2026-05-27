@@ -8,6 +8,7 @@ import { isPrivyConfigured } from "@/lib/privy/config";
 import { closeOnchainPosition, openOnchainPosition, type OnchainAddresses } from "@/lib/onchainPerp";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { formatSolanaTxError } from "@/lib/solana/errors";
+import { explorerClusterQuery } from "@/lib/solana/rpc";
 import type { MarketDetail } from "@/lib/types";
 
 const LEVERAGE_OPTIONS = [
@@ -70,8 +71,11 @@ function OnchainTradePanelInner({ symbol, detail, onTraded }: Props) {
     };
   }, [symbol]);
 
-  const marginNum = useMemo(() => parseFloat(margin.replace(",", ".")) || 0, [margin]);
-  const explorerCluster = addresses?.cluster === "mainnet" ? "" : `?cluster=${addresses?.cluster ?? "devnet"}`;
+  const marginNum = useMemo(() => {
+    const n = parseFloat(margin.replace(",", "."));
+    return Number.isFinite(n) ? n : 0;
+  }, [margin]);
+  const explorerCluster = explorerClusterQuery(addresses?.cluster);
 
   const open = async () => {
     if (!addresses || !walletAdapter) return;

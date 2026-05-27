@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiPost } from "@/lib/api";
 import type { MarketDetail, TradePreview } from "@/lib/types";
 
@@ -21,7 +21,11 @@ export function TradePanel({ symbol, detail, onTraded }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const marginNum = useMemo(() => parseFloat(margin.replace(",", ".")) || 0, [margin]);
+  const marginNum = useMemo(() => {
+    const n = parseFloat(margin.replace(",", "."));
+    return Number.isFinite(n) ? n : 0;
+  }, [margin]);
+  const openingRef = useRef(false);
 
   const mode = detail.marketMode;
 
@@ -48,6 +52,8 @@ export function TradePanel({ symbol, detail, onTraded }: Props) {
   }, [loadPreview]);
 
   const open = async () => {
+    if (openingRef.current || loading) return;
+    openingRef.current = true;
     setError(null);
     setLoading(true);
     try {
@@ -66,6 +72,7 @@ export function TradePanel({ symbol, detail, onTraded }: Props) {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Trade failed");
     } finally {
+      openingRef.current = false;
       setLoading(false);
     }
   };
