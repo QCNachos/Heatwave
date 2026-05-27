@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { usePrivy } from "@privy-io/react-auth";
 import { Check, Pause, Play, RefreshCw } from "lucide-react";
 import { apiGet, apiPost, apiPostAuth } from "@/lib/api";
 import { DevnetFundsPanel } from "@/components/DevnetFundsPanel";
@@ -39,6 +40,7 @@ const SPEED_OPTIONS = [
 
 export default function MarketSymbolPage() {
   const params = useParams<{ symbol: string }>();
+  const { authenticated } = usePrivy();
   const symbol = (params?.symbol || "").toUpperCase();
   const [detail, setDetail] = useState<MarketDetail | null>(null);
   const [candles, setCandles] = useState<Candle[]>([]);
@@ -117,11 +119,17 @@ export default function MarketSymbolPage() {
   useEffect(() => {
     if (symbol !== "RAIN") return;
     const id = window.setInterval(async () => {
-      await apiPostAuth("/api/oracle/RAIN/refresh");
+      if (authenticated) {
+        try {
+          await apiPostAuth("/api/oracle/RAIN/refresh");
+        } catch {
+          /* refresh requires Privy when configured; still poll read-only state */
+        }
+      }
       await refresh();
     }, 2500);
     return () => window.clearInterval(id);
-  }, [refresh, symbol]);
+  }, [refresh, symbol, authenticated]);
 
   useEffect(() => {
     if (symbol !== "RAIN" || !selectedPlatform) return;
