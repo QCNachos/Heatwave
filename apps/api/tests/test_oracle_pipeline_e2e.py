@@ -99,6 +99,38 @@ def test_refresh_social_oracle_persists_snapshot_and_returns_public(mock_publish
     assert fair == payload["fairPriceUsd"]
 
 
+@patch("heatwave.rain_live_oracle.refresh_creator_sources")
+def test_refresh_social_oracle_cached_skips_ingestion(mock_sources, flask_client):
+    from heatwave.db import session_scope
+    from heatwave.models import SocialOracleSnapshot
+    from heatwave.rain_live_oracle import _bucket_15m, refresh_social_oracle
+
+    now = datetime.now(timezone.utc)
+    bucket = _bucket_15m(now)
+    with session_scope() as session:
+        session.add(
+            SocialOracleSnapshot(
+                market_symbol="RAIN",
+                timestamp_utc=bucket,
+                instagram_status="ok",
+                x_status="ok",
+                tiktok_status="ok",
+                youtube_status="ok",
+                confidence=0.9,
+                fair_price_usd=400.0,
+                mark_price_usd=401.0,
+                level_score=50.0,
+                momentum_score=60.0,
+                normalized_popularity_score=55.0,
+            )
+        )
+        session.flush()
+        payload = refresh_social_oracle(session, "RAIN")
+
+    assert payload["cached"] is True
+    mock_sources.assert_not_called()
+
+
 @patch("heatwave.onchain_publisher.publish_snapshot")
 def test_process_publish_retries_succeeds(mock_publish, flask_client):
     from heatwave.db import session_scope
