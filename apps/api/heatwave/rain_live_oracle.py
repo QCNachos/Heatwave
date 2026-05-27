@@ -140,11 +140,7 @@ def refresh_rain_oracle(session: Session) -> dict[str, Any]:
 
 def refresh_social_oracle(session: Session, symbol: str) -> dict[str, Any]:
     symbol = symbol.upper()
-    snapshots = refresh_creator_sources(session, symbol)
     now = datetime.now(timezone.utc)
-    if symbol == "RAIN" and is_demo_mode() and not any(s.status == "ok" for s in snapshots):
-        snapshots = _demo_snapshots(now)
-    score = _score_snapshots(snapshots)
     bucket = _bucket_15m(now)
     existing = _existing_print(session, bucket, symbol)
     if existing is not None:
@@ -154,6 +150,11 @@ def refresh_social_oracle(session: Session, symbol: str) -> dict[str, Any]:
         public["cached"] = True
         public["nextRefreshEligibleUtc"] = (bucket + timedelta(minutes=15)).isoformat()
         return public
+
+    snapshots = refresh_creator_sources(session, symbol)
+    if symbol == "RAIN" and is_demo_mode() and not any(s.status == "ok" for s in snapshots):
+        snapshots = _demo_snapshots(now)
+    score = _score_snapshots(snapshots)
     raw = {s.platform: s.to_dict() for s in snapshots}
     row = SocialOracleSnapshot(
         market_symbol=symbol,
