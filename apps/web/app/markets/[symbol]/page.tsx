@@ -116,10 +116,10 @@ export default function MarketSymbolPage() {
 
   useEffect(() => {
     if (symbol !== "RAIN") return;
-    const id = window.setInterval(async () => {
-      await apiPostAuth("/api/oracle/RAIN/refresh");
-      await refresh();
-    }, 2500);
+    // Poll read-only market/oracle state; do not POST /refresh (scrapes + publishes on-chain).
+    const id = window.setInterval(() => {
+      void refresh();
+    }, 15_000);
     return () => window.clearInterval(id);
   }, [refresh, symbol]);
 
