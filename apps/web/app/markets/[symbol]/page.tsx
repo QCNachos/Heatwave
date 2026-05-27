@@ -114,12 +114,17 @@ export default function MarketSymbolPage() {
     return () => window.clearInterval(id);
   }, [playing, refresh, speedMs, symbol]);
 
+  // Poll oracle status only; POST /refresh is manual (button) to avoid burning social API budgets.
   useEffect(() => {
     if (symbol !== "RAIN") return;
     const id = window.setInterval(async () => {
-      await apiPostAuth("/api/oracle/RAIN/refresh");
+      try {
+        await apiGet(`/api/oracle/RAIN/status`);
+      } catch {
+        /* status poll is best-effort */
+      }
       await refresh();
-    }, 2500);
+    }, 30_000);
     return () => window.clearInterval(id);
   }, [refresh, symbol]);
 
