@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+COPY requirements-beta.txt .
+RUN pip install --no-cache-dir -r requirements-beta.txt && useradd -u 10001 -m heatwave && mkdir var && chown heatwave var
+COPY beta.py attention_worker.py ./
+COPY heatwave/ ./heatwave/
+USER heatwave
+EXPOSE 8000
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "1", "--threads", "4", "beta:create_app()"]

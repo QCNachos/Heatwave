@@ -1,0 +1,93 @@
+services:
+  validator:
+    image: solanalabs/solana:stable
+    command: solana-test-validator --reset --quiet --rpc-bind-address 0.0.0.0
+    ports:
+      - "8899:8899"
+      - "8900:8900"
+    volumes:
+      - validator_ledger:/root/.config/solana
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/data
+      - api_db:/app/var
+    environment:
+      MODE: ${MODE:-devnet}
+      DATABASE_URL: sqlite:////app/var/heatwave.db
+      CSV_PATH: /data/clavicular_hourly_social_oracle_data_with_ohlcv_2025-04-01_to_2026-03-31.csv
+      FLASK_DEBUG: "0"
+      SOLANA_RPC_URL: ${SOLANA_RPC_URL:-http://validator:8899}
+      SOLANA_CLUSTER: ${SOLANA_CLUSTER:-devnet}
+      HEATWAVE_PROGRAM_ID: ${HEATWAVE_PROGRAM_ID:-}
+      PRIVY_APP_ID: ${PRIVY_APP_ID:-}
+      PRIVY_APP_SECRET: ${PRIVY_APP_SECRET:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+
+  oracle-worker:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    command: python oracle_worker.py
+    depends_on:
+      - api
+      - validator
+    volumes:
+      - ./data:/data
+      - api_db:/app/var
+    environment:
+      MODE: ${MODE:-devnet}
+      DATABASE_URL: sqlite:////app/var/heatwave.db
+      CSV_PATH: /data/clavicular_hourly_social_oracle_data_with_ohlcv_2025-04-01_to_2026-03-31.csv
+      SOLANA_RPC_URL: http://validator:8899
+      SOLANA_CLUSTER: ${SOLANA_CLUSTER:-devnet}
+      HEATWAVE_PROGRAM_ID: ${HEATWAVE_PROGRAM_ID:-}
+      ONCHAIN_PUBLISHER_ENABLED: ${ONCHAIN_PUBLISHER_ENABLED:-false}
+      SOLANA_PUBLISHER_KEYPAIR: ${SOLANA_PUBLISHER_KEYPAIR:-}
+
+  bottraders:
+    build:
+      context: ./bottraders
+      dockerfile: Dockerfile
+    command: bottraders run
+    depends_on:
+      - api
+      - validator
+      - oracle-worker
+    volumes:
+      - ./apps/api:/workspace/apps/api
+      - api_db:/workspace/apps/api/var
+      - bot_keys:/app/.keys
+    environment:
+      DATABASE_URL: sqlite:////workspace/apps/api/var/heatwave.db
+      HEATWAVE_API_URL: http://api:8000
+      SOLANA_RPC_URL: http://validator:8899
+      HEATWAVE_PROGRAM_ID: ${HEATWAVE_PROGRAM_ID:-}
+      BOT_KEYPAIR_DIR: /app/.keys
+      BOT_DRY_RUN: ${BOT_DRY_RUN:-true}
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_PRIVY_APP_ID: ${NEXT_PUBLIC_PRIVY_APP_ID:-}
+      NEXT_PUBLIC_SOLANA_RPC_URL: ${NEXT_PUBLIC_SOLANA_RPC_URL:-http://localhost:8899}
+      NEXT_PUBLIC_SOLANA_CLUSTER: ${NEXT_PUBLIC_SOLANA_CLUSTER:-devnet}
+
+volumes:
+  api_db:
+  validator_ledger:
+  bot_keys:
