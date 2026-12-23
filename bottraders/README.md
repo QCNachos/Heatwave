@@ -54,7 +54,7 @@ Open:
 ## Docker Compose
 
 ```bash
-docker compose up --build
+docker compose -f compose.lab.yaml up --build
 ```
 
 Services:

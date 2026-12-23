@@ -1,184 +1,96 @@
-# Heatwave Creator Markets (local MVP)
+# Heatwave
 
-Oracle-anchored **vault** perpetual demo: no order book. CSV-driven **CLAV** market, RAIN social oracle path, and static cards for other creators.
+Heatwave lets visitors practice taking long and short positions on daily attention to creators. The public beta runs without wallet connections, social API keys, deposits, payouts or a blockchain. It reads real English Wikipedia pageviews. It runs separately from the [Solana and CSV development lab](LAB.md).
 
-## Prerequisites
+## Run the beta
 
-- Docker with Compose v2
-- CSV at `data/clavicular_hourly_social_oracle_data_with_ohlcv_2025-04-01_to_2026-03-31.csv` (included in repo)
+From the repository root with a current Docker Compose v2 installation, run
 
-## Run
-
-From repository root:
-
-```bash
-docker compose up --build
+```sh
+docker compose up -d --build
+docker compose logs -f worker
 ```
 
-- Web: [http://localhost:3000](http://localhost:3000) (redirects to `/markets`)
-- API: [http://localhost:8000/health](http://localhost:8000/health)
+Open [Heatwave](http://localhost:3000). The first refresh starts automatically. The worker logs how many of the 20 markets passed. Until then, the bundled historical sample is labeled stale, replay works and opening trades is disabled. Only the web service is published, on loopback by default. Stop with `docker compose down`. Do not add `-v` unless the waitlist and saved observations can be discarded.
 
-## Demo flow
+The old stack now starts separately with `docker compose -f compose.lab.yaml up --build`. The lab still uses port 3000. Keep it private and stop it before starting the beta on the same port.
 
-1. Open **Markets**, click **Clavicular (CLAV)**.
-2. Confirm candle chart, **Oracle** vs **Mark**, vault stats, no bid/ask ladder.
-3. Enter margin (e.g. `1000`), leverage `5x`, **Open long** (or short).
-4. Use **+1h** / **+1d** in the top bar to advance simulation; PnL and marks refresh from the next CSV row.
-5. **Portfolio** lists open positions; **Close** returns margin + PnL (minus fees).
+## What a visitor can do
 
-Theme toggle (moon/sun) persists in the browser (`next-themes`).
+- Browse [markets](http://localhost:3000/markets), search by creator or symbol, compare daily moves and save a watchlist in the browser.
+- Inspect 7, 30 or up to 90 days of views, navigate a chart with the arrow keys and inspect its underlying Wikimedia response.
+- Open and close 1× long or short positions using 10,000 virtual credits. The [portfolio](http://localhost:3000/portfolio) reconstructs balances and net results from browser-local fills. Each side costs 0.025% of the stake, rounded to the nearest 0.01 with a 0.01 minimum. A position cannot pay out less than zero.
+- Try [five historical calls](http://localhost:3000/replay) with the creator and following day's movement hidden. Flat outcomes are excluded. Calls do not affect balances.
+- Opt in to a future invitation. A successful submission stores the request. Sending an invitation is a separate operator action.
 
-## Sophie Rain (live social oracle + CSV fallback)
+These positions and watchlists belong to a browser profile. Clearing browser storage loses them. Anyone can modify their own local data. Never use these balances for money, prizes or ranking people.
 
-RAIN now has a live social-oracle adapter path plus a demo CSV fallback. Free/scalable path:
+## Data contract and recovery
 
-- **Instagram**: official Instagram Graph Business Discovery when these env vars exist:
-  - `INSTAGRAM_GRAPH_ACCESS_TOKEN`
-  - `INSTAGRAM_BUSINESS_ACCOUNT_ID`
-  - `RAIN_INSTAGRAM_USERNAME` (default `sophieraiin`)
-- **X**: adapter activates only when `X_BEARER_TOKEN` exists. Without a token, UI shows `missing credentials` instead of pretending X is live.
+The [Wikimedia Analytics API](https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/access-policy.html) supplies CC0 daily `en.wikipedia/all-access/user` pageviews. They count article reads, including repeats. They say nothing about sentiment or combined social reach. One provider can lag, change definitions or receive artificial traffic. This signal is suitable for practice and exploration only. It is isolated from settlement and never replaces the social oracle.
 
-Refresh live oracle:
+1. The worker checks the pinned English Wikipedia page IDs and titles in [attention.py](apps/api/heatwave/attention.py). Redirects or renamed pages fail until reviewed. Corinna Kopf was excluded because the title redirected to another person.
+2. [The collector](apps/api/heatwave/attention_refresh.py) reads articles sequentially every six hours, validates scope, dates, continuity and counts, then saves one last-known-good series per creator. It respects provider backoff, bounds timeouts and rejects regressed or truncated windows.
+3. A failed check, data more than two UTC days behind, or no successful refresh for 12 hours makes a series stale. New entries stop. A stale close needs explicit consent and a positive count at least as recent as the entry. If the quote is unavailable, closing also stops.
+4. The public server exposes only `GET /api/attention` and `POST /api/waitlist` through Next. Browser reads never call Wikimedia directly. The feed refreshes when a tab returns to view and every three minutes while visible. Older charts retain their observation dates.
 
-```bash
-curl -X POST http://localhost:8000/api/oracle/RAIN/refresh
-curl http://localhost:8000/api/oracle/RAIN/status
+Check process health and data readiness independently. Readiness returns HTTP 503 if any market is stale. A temporary upstream outage should not restart the API.
+
+```sh
+docker compose ps
+docker compose exec api python -c "import requests; print(requests.get('http://localhost:8000/ready', timeout=5).json())"
+docker compose logs --tail=100 worker
 ```
 
-RAIN oracle prints every 15 minutes. In `MODE=demo`, Heatwave can generate 1-minute market candles between oracle prints; the oracle line is forward-filled until the next print. In `MODE=production`, candles must come from real fills only.
+If freshness drops, check `staleReason`, `asOf`, `checkedAt` and `updatedAt` on each [market record](http://localhost:3000/api/attention). Investigate provider access, worker health and changed titles. Do not relabel old observations as current. The archived file is a dated cold-start sample and never enables new trades.
 
-CSV fallback uses the **same column contract** as the Clavicular CSV (`fair_price_usd`, OHLCV, scores), and is demo-only. Drop a file at:
+## Deployment and invitations
 
-- Default path: `data/sophie_rain_hourly_social_oracle_data_with_ohlcv.csv`, **or**
-- Override: `export RAIN_SOCIAL_ORACLE_CSV=/absolute/path/to.csv`
+Use one host, one API worker, one refresh worker and a persistent local volume for SQLite. The web image uses Node 24 and the API image uses Python 3.12. Route a TLS reverse proxy to `127.0.0.1:3000`. Configure `PORT` and `BIND_ADDRESS` only when needed. Set `TRUST_EDGE_PROXY=true` only if the web port accepts connections exclusively from a trusted proxy that overwrites or appends the actual peer address at the right end of `X-Forwarded-For`. Otherwise leave it false. Keep port 8000 private. Only the web proxy supplies the API's trusted address.
 
-Until a live snapshot or CSV exists, `/markets/RAIN` responds with source-status cards and setup hints. CSV snapshot pricing uses the **latest CSV row** (not the CLAV simulation clock).
+Use a separate database and domain for staging. Monitor `/health` internally and the number of fresh markets from `/ready`. Back up the database using SQLite's online backup mechanism, encrypt private backups and test recovery. Do not expose the database or exports in a static directory. With multiple hosts, migrate storage and coordinate rate limits and refresh ownership first.
 
-## Four-platform social oracle
+The beta stores normalized email, UTC consent time and consent version. Submissions are deduplicated. Ten attempts per address of origin per ten minutes and thirty attempts per second overall are permitted per API process. There is no public list or email sender. For an authorized operator to export to a new private file or delete one entry, use
 
-Heatwave ingests four creator platforms (Instagram, X, TikTok, YouTube). Each platform has multiple providers tried in chain; when ≥ 2 providers return `ok` we take the **median** across them and trust the agreement (consensus mode).
-
-Provider chain per platform:
-
-- **Instagram** → `instagram_public_html` (direct) → `instagram_proxy` (ScrapingBee / ScraperAPI fallback) → `instagram_apify`
-- **X** → `x_apify` → `x_nitter_pool` (only if `X_NITTER_ENABLED=true`)
-- **TikTok** → `tiktok_public_html` (parses SIGI_STATE) → `tiktok_apify`
-- **YouTube** → `youtube_data_api_v3` (Google official, free 10k units/day)
-
-Env vars to enable each provider:
-
-```bash
-APIFY_TOKEN=...                    # IG/X/TikTok via Apify actors
-YOUTUBE_API_KEY=...                # YouTube Data API v3
-SCRAPINGBEE_API_KEY=...            # IG fallback proxy
-SCRAPERAPI_API_KEY=...             # IG fallback proxy
-INSTAGRAM_GRAPH_ACCESS_TOKEN=...   # IG Graph (last resort, business discovery)
-X_BEARER_TOKEN=...                 # X official API basic tier
-X_NITTER_ENABLED=false             # Nitter is off by default in 2026
-NITTER_INSTANCES=https://nitter.net,https://nitter.poast.org
-SCRAPER_TIMEOUT_SECONDS=12
-ROLLING_POSTS_LOOKBACK=12
-
-# Per-(platform, provider) per-day request cap. 0 = unlimited.
-BUDGET_DAILY_DEFAULT=0
-BUDGET_DAILY_INSTAGRAM_APIFY=200
-BUDGET_DAILY_TIKTOK_APIFY=200
+```sh
+docker compose exec api flask --app beta waitlist export /app/var/invites.jsonl
+docker compose exec api flask --app beta waitlist delete
 ```
 
-Signal model:
+Move exports to protected storage and remove temporary copies after use. Before inviting visitors, supply the operator’s privacy contact and retention policy, review photo and name usage for the intended launch market, and test the signup and removal process. [Image credits](apps/beta/lib/portraits.json) are rendered at `/credits`. A photo license does not confer creator endorsement.
 
-- Followers drive `level_score` (4-platform power-mean).
-- Rolling 1h/24h deltas of likes, comments, views, retweets drive `momentum_score`.
-- Multi-provider median per platform + spread-aware confidence (`SOURCE_WEIGHTS = {ig: 0.40, x: 0.20, tiktok: 0.25, youtube: 0.15}`).
-- No Google Trends or GDELT.
+## Local development and tests
 
-## Single-publisher Solana on-chain oracle
+Use Python 3.12 and Node 24. For native development the API and worker must use the same database. Start the API first. The following commands use a dedicated local SQLite file.
 
-Every successful 15-min refresh signs + posts an Anchor `publish_oracle_price` ix to Solana, populating an `OraclePrice` PDA at seeds `[b"oracle", market_config]`. See [solana/README.md](solana/README.md) for program layout, deploy steps, and the publisher env vars (`ONCHAIN_PUBLISHER_ENABLED`, `HEATWAVE_PROGRAM_ID`, `SOLANA_PUBLISHER_KEYPAIR`, `SOLANA_RPC_URL`).
-
-The frontend reads this directly via `GET /api/oracle/<symbol>/onchain` and renders the devnet explorer link inside the platform breakdown card.
-
-## RAIN: real on-chain synthetic perp
-
-`RAIN` is the first market with on-chain settlement. The Anchor program also exposes a USDC-collateralized perp market:
-
-- `initialize_perp(max_leverage_bps, max_open_interest)` — market authority bootstraps the `PerpMarket` PDA.
-- `open_position(side, margin, leverage_bps, nonce)` — wallet-signed; transfers USDC into the vault, opens a `PositionState` PDA, reads entry price from `OraclePrice`.
-- `close_position()` — settles PnL vs current `OraclePrice.mark_price_micro_usd` and returns collateral ± PnL.
-- `liquidate_position()` — anyone may call when the loss-to-margin ratio breaches 90%.
-
-Trading panel automatically swaps to `OnchainTradePanel` for RAIN, using `@coral-xyz/anchor` + Privy embedded Solana wallets to build, sign, and send the tx straight from the user's in-app wallet — no backend signer in the trade path.
-
-CLAV remains an off-chain CSV-replay paper market for demo/playback purposes. Other creators are oracle-only (no trading) until promoted to on-chain.
-
-Useful endpoints:
-
-```bash
-curl -X POST http://localhost:8000/api/oracle/RAIN/refresh
-curl http://localhost:8000/api/oracle/RAIN/status
-curl -X POST http://localhost:8000/api/oracle/refresh-all
-curl http://localhost:8000/api/oracle/ALIX/status
+```sh
+cd apps/api
+python -m venv .venv
+.venv/bin/pip install -r requirements-beta.txt pytest
+.venv/bin/python -m pytest -q tests/test_attention.py tests/test_waitlist.py tests/test_public_beta.py
+mkdir -p var
+export DATABASE_URL="sqlite:///$PWD/var/beta.db"
+.venv/bin/gunicorn --bind 127.0.0.1:8000 --threads 4 'beta:create_app()' &
+.venv/bin/python attention_worker.py --once
 ```
 
-## Runtime modes
+The one-shot command fails if any market is stale. Omit `--once` to run continuously. From the repository root in another shell, run
 
-```bash
-# Local demo
-MODE=demo
-ORACLE_MODE=replay
-
-# Production shape
-MODE=production
-ORACLE_MODE=recompute
+```sh
+cd apps/beta
+npm ci
+npm test
+npm run build
+npm start
 ```
 
-- `MODE=demo`: CSV replay, simulation clock, synthetic 1-minute candles, fake tape rows, and local vault fills are allowed.
-- `MODE=production`: no CSV replay for live market state, no fake order flow, no generated candles. If real maker/bot/trader fills are absent, markets show paused/no-liquidity states.
-- `ORACLE_MODE=replay`: use precomputed CSV `fair_price_usd`, level, momentum, and normalized score.
-- `ORACLE_MODE=recompute`: calculate oracle output from raw social metrics via the formula helpers.
+To run both browser checks, target **only a disposable beta instance**. The second test submits an example.org address. Set `CHROMIUM_PATH` to use a specific browser binary.
 
-Useful oracle endpoints:
-
-```bash
-curl http://localhost:8000/api/markets/CLAV/oracle/latest
-curl http://localhost:8000/api/oracle/methodology
-curl "http://localhost:8000/api/markets/RAIN/candles?interval=1m"
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python apps/beta/tests/practice.py http://127.0.0.1:3000
+python apps/beta/tests/discovery.py http://127.0.0.1:3000
 ```
 
-## Kai Cenat (Pyth test harness)
-
-**KAI** uses **Pyth Hermes SOL/USD** + **CoinGecko** SOL history for candles (scaled demo index). This is **not** the Heatwave social oracle — it validates settlement/reference plumbing separately from RAIN.
-
-## Paper / local only
-
-No blockchain, no real funds. SQLite + seeded demo wallet balance **4382.61 USDC**.
-
-## Development without Docker
-
-**API** (from `apps/api`):
-
-```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-export DATABASE_URL=sqlite:///$(pwd)/var/heatwave.db
-export CSV_PATH="$(pwd)/../../data/clavicular_hourly_social_oracle_data_with_ohlcv_2025-04-01_to_2026-03-31.csv"
-mkdir -p var && flask --app app run --port 8000
-```
-
-**Web** (from `apps/web`):
-
-```bash
-npm install
-export NEXT_PUBLIC_API_URL=http://localhost:8000
-npm run dev
-```
-
-## On-chain program (Rust / Anchor)
-
-The **Solana** stub (market + vault PDAs, no perp math yet) lives under [`solana/`](solana/). See [`solana/README.md`](solana/README.md) for Anchor install, `anchor build`, and devnet deploy.
-
-## Tests
-
-```bash
-cd apps/api && source .venv/bin/activate && PYTHONPATH=. pytest tests/
-```
+The full legacy API suite requires `apps/api/requirements.txt` and the included CSV. Run `python -m pytest -q` from `apps/api` with those dependencies installed.
