@@ -69,7 +69,7 @@ function Waitlist({close}: {close: () => void}) {
   </dialog>;
 }
 
-const links = [["/markets", "Markets"], ["/replay", "Replay"], ["/portfolio", "Portfolio"], ["/guide", "How it works"]];
+const links = [["/markets", "Markets"], ["/social", "Social feeds"], ["/replay", "Replay"], ["/portfolio", "Portfolio"], ["/guide", "How it works"]];
 export function Chrome({children}: {children: ReactNode}) {
   const pathname = usePathname();
   const { error, retry } = useAttention();

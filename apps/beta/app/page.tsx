@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Play, Activity, ArrowRight } from "lucide-react";
+import { ArrowUpRight, Radio, Activity, ArrowRight } from "lucide-react";
 import Wave from "@/components/Wave";
 import { Board, Preview } from "@/components/Markets";
 
@@ -11,10 +11,10 @@ export default function Home() {
         <div className="pitch">
           <div className="eyebrow"><Activity size={18} strokeWidth={2.5}/> Creator attention markets</div>
           <h1>Trade the next<br/><span>viral wave.</span></h1>
-          <p>Think you can spot a breakout? Go long or short on a creator’s daily Wikipedia views with 10,000 practice credits.</p>
+          <p>Track social buzz across creators. Practice going long or short on daily Wikipedia views with 10,000 credits.</p>
           <div className="cta-row">
             <Link className="action" href="/markets">Explore markets <ArrowUpRight size={18}/></Link>
-            <Link className="secondary" href="/replay"><Play size={15}/> Try a replay</Link>
+            <Link className="secondary" href="/social"><Radio size={16}/> Social feeds</Link>
           </div>
           <small>Free to try · No wallet required</small>
         </div>

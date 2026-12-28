@@ -14,6 +14,7 @@ services:
     <<: *api
     environment:
       DATABASE_URL: sqlite:////app/var/heatwave.db
+      HEATWAVE_YOUTUBE_MODE: ${HEATWAVE_YOUTUBE_MODE:-off}
       WAITLIST_TRUST_PROXY: "true"
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3)"]
@@ -26,6 +27,26 @@ services:
   worker:
     <<: *api
     command: ["python", "attention_worker.py"]
+    environment:
+      DATABASE_URL: sqlite:////app/var/heatwave.db
+    depends_on:
+      api:
+        condition: service_healthy
+
+  social-worker:
+    <<: *api
+    command: ["python", "social_worker.py"]
+    environment:
+      DATABASE_URL: sqlite:////app/var/heatwave.db
+      HEATWAVE_YOUTUBE_MODE: ${HEATWAVE_YOUTUBE_MODE:-off}
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+    depends_on:
+      api:
+        condition: service_healthy
+
+  sky-worker:
+    <<: *api
+    command: ["python", "sky_worker.py"]
     environment:
       DATABASE_URL: sqlite:////app/var/heatwave.db
     depends_on:

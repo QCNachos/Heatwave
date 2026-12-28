@@ -11,9 +11,12 @@ def test_public_routes_are_isolated(tmp_path, monkeypatch):
     reset_engine()
     try:
         with create_app().test_client() as client:
-            assert set(inspect(get_engine()).get_table_names()) == {"attention_cache", "beta_waitlist"}
+            assert set(inspect(get_engine()).get_table_names()) == {"attention_cache", "beta_waitlist", "social_cache", "sky_cursor", "sky_mention", "sky_day"}
             assert client.get("/health").status_code == 200
             assert client.get("/ready").status_code == 503
+            assert client.get("/social-ready").status_code == 503
+            assert len(client.get("/api/social").json["creators"]) == 20
+            assert client.post("/api/social").status_code == 405
             assert client.get("/api/attention").json["markets"]
             assert client.post("/api/waitlist", json={"email": "test@example.org", "consent": True}).json == {"ok": True}
             assert client.get("/api/waitlist").status_code == 405

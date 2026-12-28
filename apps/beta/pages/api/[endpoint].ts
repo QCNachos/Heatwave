@@ -3,10 +3,10 @@ import { isIP } from "node:net";
 
 export const config = { api: { bodyParser: { sizeLimit: "2kb" } } };
 
-// Only forward the two public actions. Never relay cookies, arbitrary URLs or browser-supplied IPs.
+// Only forward the public actions. Never relay cookies, arbitrary URLs or browser-supplied IPs.
 export default async function api(req: NextApiRequest, res: NextApiResponse) {
   const endpoint = req.query.endpoint;
-  if (endpoint !== "attention" && endpoint !== "waitlist") return res.status(404).end();
+  if (endpoint !== "attention" && endpoint !== "social" && endpoint !== "waitlist") return res.status(404).end();
   const join = endpoint === "waitlist";
   const method = join ? "POST" : "GET";
   res.setHeader("Cache-Control", "no-store");

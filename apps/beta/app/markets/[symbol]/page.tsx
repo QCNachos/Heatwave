@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ExternalLink } from "lucide-react";
 import { useAttention, day, integer } from "@/lib/attention";
 import PaperTicket from "@/components/PaperTicket";
+import { SocialBrief } from "@/components/SocialBrief";
 import { Avatar, Chart, Change } from "@/components/Visuals";
 import { SaveMarket, Status } from "@/components/Markets";
 
@@ -41,6 +42,7 @@ export default function Detail() {
       </div>
       <div className="ticket"><PaperTicket market={market}/></div>
       <section className="source-note">
+        <SocialBrief symbol={market.symbol}/>
         <h2>What moves this market?</h2>
         <p>Every point counts daily views of the English Wikipedia article for {market.name}. {asOf ? "The last complete day available is " + day(asOf,true) + " UTC." : "Waiting for a verified daily count."} The percentage beside the count compares it with the previous day.</p>
         <p>Each refresh checks the article identity and dates. {market.checkedAt ? "Last checked " + new Date(market.checkedAt).toISOString().slice(0,16).replace("T"," ") + " UTC." : "Showing archived history while the first check runs."}</p>

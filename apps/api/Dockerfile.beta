@@ -3,7 +3,7 @@ WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 COPY requirements-beta.txt .
 RUN pip install --no-cache-dir -r requirements-beta.txt && useradd -u 10001 -m heatwave && mkdir var && chown heatwave var
-COPY beta.py attention_worker.py ./
+COPY beta.py attention_worker.py social_worker.py sky_worker.py ./
 COPY heatwave/ ./heatwave/
 USER heatwave
 EXPOSE 8000

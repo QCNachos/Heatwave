@@ -1,6 +1,6 @@
 # Heatwave
 
-Heatwave lets visitors practice taking long and short positions on daily attention to creators. The public beta runs without wallet connections, social API keys, deposits, payouts or a blockchain. It reads real English Wikipedia pageviews. It runs separately from the [Solana and CSV development lab](LAB.md).
+Heatwave lets visitors practice taking long and short positions on daily attention to creators. The public beta runs without wallet connections, social API keys, deposits, payouts or a blockchain. Practice prices use verified English Wikipedia pageviews. The [social dashboard](http://localhost:3000/social) separately tracks Bluesky mentions, Mastodon hashtags and optional YouTube views. See [social data access and verification](SOCIAL_DATA.md) for coverage, private creator checks and deployment options. It runs separately from the [Solana and CSV development lab](LAB.md).
 
 ## Run the beta
 
@@ -8,15 +8,18 @@ From the repository root with a current Docker Compose v2 installation, run
 
 ```sh
 docker compose up -d --build
-docker compose logs -f worker
+docker compose logs -f worker social-worker sky-worker
 ```
 
 Open [Heatwave](http://localhost:3000). The first refresh starts automatically. The worker logs how many of the 20 markets passed. Until then, the bundled historical sample is labeled stale, replay works and opening trades is disabled. Only the web service is published, on loopback by default. Stop with `docker compose down`. Do not add `-v` unless the waitlist and saved observations can be discarded.
+
+The Bluesky worker consumes a continuous public stream. Check host bandwidth before starting on a metered connection. [Lower-traffic startup and YouTube options](SOCIAL_DATA.md#operator-setup) are available.
 
 The old stack now starts separately with `docker compose -f compose.lab.yaml up --build`. The lab still uses port 3000. Keep it private and stop it before starting the beta on the same port.
 
 ## What a visitor can do
 
+- Compare public social signals for each creator and inspect a permitted X analytics CSV locally.
 - Browse [markets](http://localhost:3000/markets), search by creator or symbol, compare daily moves and save a watchlist in the browser.
 - Inspect 7, 30 or up to 90 days of views, navigate a chart with the arrow keys and inspect its underlying Wikimedia response.
 - Open and close 1× long or short positions using 10,000 virtual credits. The [portfolio](http://localhost:3000/portfolio) reconstructs balances and net results from browser-local fills. Each side costs 0.025% of the stake, rounded to the nearest 0.01 with a 0.01 minimum. A position cannot pay out less than zero.
@@ -32,7 +35,7 @@ The [Wikimedia Analytics API](https://doc.wikimedia.org/generated-data-platform/
 1. The worker checks the pinned English Wikipedia page IDs and titles in [attention.py](apps/api/heatwave/attention.py). Redirects or renamed pages fail until reviewed. Corinna Kopf was excluded because the title redirected to another person.
 2. [The collector](apps/api/heatwave/attention_refresh.py) reads articles sequentially every six hours, validates scope, dates, continuity and counts, then saves one last-known-good series per creator. It respects provider backoff, bounds timeouts and rejects regressed or truncated windows.
 3. A failed check, data more than two UTC days behind, or no successful refresh for 12 hours makes a series stale. New entries stop. A stale close needs explicit consent and a positive count at least as recent as the entry. If the quote is unavailable, closing also stops.
-4. The public server exposes only `GET /api/attention` and `POST /api/waitlist` through Next. Browser reads never call Wikimedia directly. The feed refreshes when a tab returns to view and every three minutes while visible. Older charts retain their observation dates.
+4. The public server exposes only `GET /api/attention`, `GET /api/social` and `POST /api/waitlist` through Next. Browser reads never call Wikimedia directly. The feed refreshes when a tab returns to view and every three minutes while visible. Older charts retain their observation dates.
 
 Check process health and data readiness independently. Readiness returns HTTP 503 if any market is stale. A temporary upstream outage should not restart the API.
 
@@ -46,7 +49,7 @@ If freshness drops, check `staleReason`, `asOf`, `checkedAt` and `updatedAt` on 
 
 ## Deployment and invitations
 
-Use one host, one API worker, one refresh worker and a persistent local volume for SQLite. The web image uses Node 24 and the API image uses Python 3.12. Route a TLS reverse proxy to `127.0.0.1:3000`. Configure `PORT` and `BIND_ADDRESS` only when needed. Set `TRUST_EDGE_PROXY=true` only if the web port accepts connections exclusively from a trusted proxy that overwrites or appends the actual peer address at the right end of `X-Forwarded-For`. Otherwise leave it false. Keep port 8000 private. Only the web proxy supplies the API's trusted address.
+Use one host, one API worker, one instance of each collector and a persistent local volume for SQLite. The web image uses Node 24 and the API image uses Python 3.12. Route a TLS reverse proxy to `127.0.0.1:3000`. Configure `PORT` and `BIND_ADDRESS` only when needed. Set `TRUST_EDGE_PROXY=true` only if the web port accepts connections exclusively from a trusted proxy that overwrites or appends the actual peer address at the right end of `X-Forwarded-For`. Otherwise leave it false. Keep port 8000 private. Only the web proxy supplies the API's trusted address.
 
 Use a separate database and domain for staging. Monitor `/health` internally and the number of fresh markets from `/ready`. Back up the database using SQLite's online backup mechanism, encrypt private backups and test recovery. Do not expose the database or exports in a static directory. With multiple hosts, migrate storage and coordinate rate limits and refresh ownership first.
 
@@ -67,14 +70,16 @@ Use Python 3.12 and Node 24. For native development the API and worker must use 
 cd apps/api
 python -m venv .venv
 .venv/bin/pip install -r requirements-beta.txt pytest
-.venv/bin/python -m pytest -q tests/test_attention.py tests/test_waitlist.py tests/test_public_beta.py
+.venv/bin/python -m pytest -q tests/test_attention.py tests/test_waitlist.py tests/test_public_beta.py tests/test_social.py tests/test_sky_feed.py tests/test_tag_feed.py tests/test_video_feed.py tests/test_*_probe.py
 mkdir -p var
 export DATABASE_URL="sqlite:///$PWD/var/beta.db"
 .venv/bin/gunicorn --bind 127.0.0.1:8000 --threads 4 'beta:create_app()' &
 .venv/bin/python attention_worker.py --once
+.venv/bin/python social_worker.py --once
+.venv/bin/python sky_worker.py --seconds 60
 ```
 
-The one-shot command fails if any market is stale. Omit `--once` to run continuously. From the repository root in another shell, run
+The attention command fails if any market is stale. Omit `--once` and `--seconds 60` to run the workers continuously, in separate processes. From the repository root in another shell, run
 
 ```sh
 cd apps/beta
@@ -84,13 +89,14 @@ npm run build
 npm start
 ```
 
-To run both browser checks, target **only a disposable beta instance**. The second test submits an example.org address. Set `CHROMIUM_PATH` to use a specific browser binary.
+To run all three browser checks, target **only a disposable beta instance**. The second test submits an example.org address. Set `CHROMIUM_PATH` to use a specific browser binary.
 
 ```sh
 python -m pip install playwright
 python -m playwright install chromium
 python apps/beta/tests/practice.py http://127.0.0.1:3000
 python apps/beta/tests/discovery.py http://127.0.0.1:3000
+python apps/beta/tests/social.py http://127.0.0.1:3000
 ```
 
 The full legacy API suite requires `apps/api/requirements.txt` and the included CSV. Run `python -m pytest -q` from `apps/api` with those dependencies installed.

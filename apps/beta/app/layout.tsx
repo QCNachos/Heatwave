@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {default: "Heatwave — Creator markets", template: "%s · Heatwave"},
-  description: "Track the creators drawing attention. Explore daily Wikipedia views and practice trading with 10,000 virtual credits.",
+  description: "Track the creators drawing attention. Compare social activity, explore daily Wikipedia views and practice trading with 10,000 virtual credits.",
 };
 
 export default function RootLayout({children}: {children: React.ReactNode}) {

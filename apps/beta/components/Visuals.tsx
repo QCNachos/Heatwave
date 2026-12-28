@@ -4,7 +4,7 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { day, direction, integer, percent, type AttentionMarket, type Point } from "@/lib/attention";
 import portraits from "@/lib/portraits.json";
 
-export function Avatar({market, size = 42}: {market: AttentionMarket; size?: number}) {
+export function Avatar({market, size = 42}: {market: Pick<AttentionMarket, "symbol" | "name">; size?: number}) {
   const photo = portraits[market.symbol as keyof typeof portraits] as {file: string} | undefined;
   const initials = market.name.split(" ").map(w => w[0]).join("").slice(0,2);
   const hue = market.symbol.split("").reduce((h,c) => (h * 31 + c.charCodeAt(0)) % 360, 16);
