@@ -13,10 +13,10 @@ export default function Home(){
           <h1>Catch the next<br/><span>viral wave.</span></h1>
           <p>Follow live audiences on Twitch. Every creator starts at 100. A move to 110 means 10% more viewers over the last 15 minutes.</p>
           <div className="cta-row">
-            <Link className="action" href="/streams"><Radio size={16}/> Make a call</Link>
+            <Link className="action" href="/trade"><Radio size={16}/> Trade V4</Link>
             <Link className="secondary" href="/creator-index">Check the math <ArrowUpRight size={16}/></Link>
           </div>
-          <small><Link href="/momentum" className="accent">Try Momentum V2 · Replay longs and shorts ↗</Link></small>
+          <small><Link href="/streams" className="accent">Make a call</Link> · <Link href="/momentum" className="accent">Try Momentum V2 · Replay longs and shorts ↗</Link></small>
         </div>
         <IndexBoard home/>
       </div>

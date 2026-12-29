@@ -1,5 +1,7 @@
 # Heatwave
 
+[V4 paper market](http://localhost:3000/trade) lets you open a long or short, move the market price and replay a breakout. See the [index, vault checks and results](apps/beta/V4.md).
+
 [V3 research](http://localhost:3000/research) compares position sizes, momentum bonuses and matched YouTube/Twitch coverage for 26 creators. See the [results and pilot checks](apps/beta/RESEARCH.md).
 
 [Momentum V2](http://localhost:3000/momentum) adds an hourly index calculator, platform contributions and a paper long/short replay. Read the [methodology and historical checks](apps/beta/MOMENTUM.md).
@@ -126,6 +128,7 @@ python apps/beta/tests/profiles.py http://127.0.0.1:3000
 python apps/beta/tests/momentum.py http://127.0.0.1:3000
 python apps/beta/tests/momentum_v2.py http://127.0.0.1:3000
 python apps/beta/tests/research.py http://127.0.0.1:3000
+python apps/beta/tests/trade.py http://127.0.0.1:3000
 python apps/beta/tests/creator_index.py http://127.0.0.1:3000
 # Separately, against the refreshed pilot configuration only
 python apps/beta/tests/pilot.py http://127.0.0.1:3000

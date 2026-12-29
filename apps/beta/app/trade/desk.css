@@ -1,0 +1,29 @@
+.mo.v4{max-width:1160px;margin-top:38px}
+.v4>p{margin-bottom:24px}
+.v4-layout{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(310px,1fr);gap:14px}
+.v4-panel{border:1px solid #34343d;border-radius:16px;padding:clamp(15px,2vw,25px);background:linear-gradient(130deg,#19191e,#101116);min-width:0}
+.v4-panel .v4-between{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#b9bac5;font-size:14px;margin:0 0 19px}
+.v4-panel .v4-between small{margin:0}
+.v4 .v4-ticket .v4-between:first-child b{font-size:18px}
+.v4 svg polyline{fill:none;stroke-linejoin:round}
+.v4 svg text{fill:#aaaab6;font:14px var(--font-mono)}
+.v4 .v4-old{stroke:#b29ae5;stroke-width:2}
+.v4-key,.v4-controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.v4-key{font-size:13px;gap:16px}
+.v4-key span:first-child{color:#ff925f}
+.v4-key span:nth-child(3){color:#c1a5ff}
+.v4-key span:nth-child(4){color:#6ce0b6}
+.v4-controls{margin:19px 0}
+.v4-controls button,.v4-ticket .mo-tabs button{border-radius:8px;border:1px solid #36363f;display:flex;align-items:center;gap:5px;padding:8px 11px;font-size:14px}
+.v4-controls button:hover,.v4-open:hover{background:#ffffff10}
+.v4 .v4-controls svg,.v4 .v4-open svg{width:auto;margin:0}
+.v4 .v4-ticket .mo-tabs{gap:4px}
+.v4-ticket .mo-tabs button{flex:1;justify-content:center;padding:6px}
+.v4-ticket .action,.v4-open{width:100%;border-radius:9px}
+.v4 .v4-open{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;padding:13px;margin:10px 0;border:1px solid currentColor}
+.v4 .v4-open b{margin-left:auto;color:inherit;font:15px var(--font-mono)}
+.v4 .v4-up{color:#68e2b5;background:#49f8ac0d}
+.v4 .v4-down{color:#ff8f91;background:#ff878710}
+.v4-ticket label b{float:right}
+.v4-ticket .v4-between:last-child{margin:0;padding-top:14px;border-top:1px solid #ffffff1f}
+@media(max-width:880px){.v4-layout{grid-template-columns:100%}.v4-controls{gap:4px}.v4-controls button{font-size:13px;padding:8px}.v4-key{gap:9px}.v4 .mo-stats{gap:10px}.v4 .mo-stats div{font-size:12px}}
