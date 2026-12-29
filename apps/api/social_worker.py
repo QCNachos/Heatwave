@@ -9,12 +9,15 @@ import requests
 from sqlalchemy import select, update
 
 from heatwave.db import session_scope
+from heatwave.discussion import SOURCES, QUERIES, FeedError, fetch_sample
 from heatwave.social import INTERVALS, MAX_AGE, SocialCache, init_social, youtube_mode
 from heatwave.tag_feed import TAGS, TagFeedError, fetch_tag
 from heatwave.video_feed import CHANNELS, VideoFeedError, fetch_channel
 
 
 def _fetch(provider, symbol, mode, http):
+    if provider in SOURCES:
+        return fetch_sample(provider, symbol, http)
     if provider == "mastodon":
         return fetch_tag(symbol, http)
     key = os.getenv("YOUTUBE_API_KEY", "").strip() if mode == "data_api" else None
@@ -24,8 +27,8 @@ def _fetch(provider, symbol, mode, http):
 
 
 def refresh_provider(provider, http, pause=time.sleep):
-    mode = "public" if provider == "mastodon" else youtube_mode()
-    identities = TAGS if provider == "mastodon" else CHANNELS
+    mode = youtube_mode() if provider == "youtube" else "public"
+    identities = QUERIES if provider in SOURCES else TAGS if provider == "mastodon" else CHANNELS
     now = int(time.time())
     due = set(identities)
     blocked = 0
@@ -55,7 +58,7 @@ def refresh_provider(provider, http, pause=time.sleep):
             try:
                 data = _fetch(provider, symbol, mode, http)
                 break
-            except (TagFeedError, VideoFeedError) as exc:
+            except (TagFeedError, VideoFeedError, FeedError) as exc:
                 if not attempt and not exc.retry_after and exc.reason == "source_error":
                     pause(2)
                     continue
@@ -76,7 +79,7 @@ def refresh_provider(provider, http, pause=time.sleep):
                 ).values(snapshot=None, error=error, due=now + delay))
             row.checked, row.error = now, error
             row.cooldown = now + delay if delay else 0
-            row.due = now + (max(delay, 300) if error else INTERVALS[provider])
+            row.due = now + (max(delay, 3600 if provider in SOURCES else 300) if error else INTERVALS[provider])
             if data:
                 row.snapshot = data
                 if provider == "mastodon":
@@ -87,7 +90,7 @@ def refresh_provider(provider, http, pause=time.sleep):
         failed |= bool(error)
         if delay:
             return False
-        pause(0.4)
+        pause(1.1 if provider in SOURCES else 0.4)
     return not failed
 
 

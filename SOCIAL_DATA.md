@@ -1,8 +1,26 @@
 # Heatwave social data
 
-Reviewed December 28, 2026. The beta has two keyless collectors, an optional YouTube collector and a local X import. Three additional private commands test official authenticated APIs. The [social dashboard](http://localhost:3000/social) displays public observations separately from the article-based practice market. No social count enters settlement or the practice ledger.
+Updated December 29, 2026. The [Twitch board](http://localhost:3000/streams) and [social dashboard](http://localhost:3000/social) work without developer registration or paid API calls in the default configuration. YouTube is optional. X imports stay local. No social count affects the practice ledger.
 
-## What the live checks established
+## December 29 field checks
+
+| Feed | Current responses | Observed activity in the first sweep |
+| --- | --- | --- |
+| Twitch | 45 of 45 channels | Six live, all six within the comparison tolerance |
+| Dailymotion | 20 of 20 creators | 241 title matches across 19 creators including four each for Clavicular and Sophie Rain |
+| PeerTube via Sepia Search | 20 of 20 | Six video matches across three creators |
+| Lemmy via lemmy.world | 20 of 20 | 26 post matches across six creators |
+| Hacker News via Algolia | 20 of 20 | 22 story or comment matches across four creators |
+
+Each search samples up to 90 days. Result caps per creator are 50 for Dailymotion, 20 each for PeerTube and Lemmy, and 40 for Hacker News. These are creator–item pairs. One clip can mention two creators and reposts can inflate counts. Search ranking and coverage change between checks. Dailymotion tracks matching titles because of its [view field changes](https://developers.dailymotion.com/changelog/api-deprecation-views-legacy-fields). Never interpret matches as views or unique people. The social worker schedules searches about every six hours with backoff on failures.
+
+## Twitch practice rules
+
+The stream worker checks pinned channel IDs and logins via [IVR](https://api.ivr.fi/v2/twitch/user?login=kaicenat) about every five minutes. Five channels link to existing markets. Offline channels have no viewer count. Live channels get a second check via [DecAPI](https://docs.decapi.me/cached-endpoints). Both services can cache results and may share an upstream. The timestamps describe when Heatwave collected each reading. Confirm commercial permissions and measure delays before a public launch.
+
+A call uses the displayed IVR reading less than six minutes old. DecAPI must be within the larger of 20 viewers or 15% of IVR. Compare the first reading at or after 15 minutes from the click, allowing up to seven extra minutes. A missing baseline, different stream, offline interval, disagreement, unconfirmed sample or gap over eight minutes voids the call. Ties and voids do not affect accuracy. Reopen the board before the starting sample leaves the 24-hour window. Up to 100 calls stay in this browser and can be edited by the visitor. Never use this game for prizes or financial settlement.
+
+## December 28 field checks
 
 | Source | What worked | Limitation |
 | --- | --- | --- |
@@ -16,9 +34,9 @@ These measurements describe a single test environment. They are not availability
 
 ## Operator setup
 
-The [Compose stack](docker-compose.yml) starts one periodic `social-worker` and one continuous `sky-worker`. Each uses the same local SQLite volume as the private API. Run one instance of each writer. Browser requests only read snapshots. A visitor cannot choose a network destination or trigger a refresh.
+The [Compose stack](docker-compose.yml) starts one periodic `social-worker`, one `stream-worker` and one continuous `sky-worker`. Each uses the same local SQLite volume as the private API. Run one instance of each writer. Browser requests only read snapshots. A visitor cannot choose a network destination or trigger a refresh.
 
-- **Bluesky** uses one [Jetstream v2](https://bsky.network/docs/jetstream/) connection filtered to post commits. This can consume substantial bandwidth and CPU even if mentions are rare. Measure traffic before choosing a hosting plan. On a metered host use `docker compose up -d --build api worker social-worker web` on a fresh stack to omit the stream, or stop it with `docker compose stop sky-worker`. The social readiness check will then report degraded coverage.
+- **Bluesky** uses one [Jetstream v2](https://bsky.network/docs/jetstream/) connection filtered to post commits. This can consume substantial bandwidth and CPU even if mentions are rare. Measure traffic before choosing a hosting plan. On a metered host use `docker compose up -d --build api worker social-worker stream-worker web` on a fresh stack to omit the stream, or stop it with `docker compose stop sky-worker`. The social readiness check will then report degraded coverage.
 - **Mastodon** uses the [public tag endpoint](https://docs.joinmastodon.org/methods/tags/#get) on mastodon.social. It polls about every six hours and after UTC rollover. Unknown tags may return HTTP 200 with an empty ID. Such responses are rejected, along with incomplete windows, mismatched names, duplicate dates and inconsistent counts.
 - **YouTube** is off by default. For a public pilot choose `HEATWAVE_YOUTUBE_MODE=data_api` and supply a restricted `YOUTUBE_API_KEY` to the social worker only. Restart the API and social worker with the same mode. A normal hourly refresh uses three list calls per channel, or 1,152 units per day for 16 channels before retries, within the [standard 10,000-unit allocation](https://developers.google.com/youtube/v3/determine_quota_cost). Check actual project limits. The optional `HEATWAVE_YOUTUBE_MODE=atom` path uses [public channel syndication](https://developers.google.com/youtube/v3/guides/push_notifications) without a key. Enable it only where permitted. The view extension can disappear. There is no automatic fallback or mixing across modes. Review [YouTube developer policies](https://developers.google.com/youtube/terms/developer-policies) before publishing. Counters stay attached to their videos and never enter derived metrics.
 - **X** uses no server credentials or collection. [X API reads are metered](https://docs.x.com/x-api/getting-started/pricing). The browser accepts an authorized UTF-8 CSV of up to 1,000 posts and 2 MiB. Include `Post ID` or `Tweet permalink` and `Impressions` or `Views`. Keep identifiers as text. Rows with duplicates, conflicting links or invalid counts fail validation. No cookie import, upload or background lookup occurs. Imported numbers are unverified.
@@ -26,16 +44,19 @@ The [Compose stack](docker-compose.yml) starts one periodic `social-worker` and 
 After starting the stack, inspect the read model and internal health separately.
 
 ```sh
-docker compose logs --tail=60 social-worker sky-worker
+docker compose logs --tail=60 social-worker sky-worker stream-worker
 docker compose exec api python -c "import requests; r=requests.get('http://localhost:8000/social-ready', timeout=5); print(r.status_code,r.json())"
 curl --fail http://localhost:3000/api/social
+curl --fail http://localhost:3000/api/coverage
+curl --fail http://localhost:3000/api/streams
+docker compose exec api python -c "import requests; print(requests.get('http://localhost:8000/streams-ready', timeout=5).json())"
 ```
 
-`/social-ready` reports fresh creator counts by provider and how many signals are confirmed. HTTP 503 means at least one enabled feed lacks current coverage. HTTP 200 can still mean zero qualifying signals. This endpoint is independent of API liveness and practice-market readiness.
+`/social-ready` reports fresh creator counts by provider and how many signals are confirmed. Search samples appear separately in `searchFresh` and do not gate social readiness. `/streams-ready` returns 503 if a channel lacks a current check or any live count fails comparison. All channels offline can still be healthy. Check [coverage](http://localhost:3000/credits#coverage) to distinguish active channels from current responses. HTTP 200 can still mean zero qualifying signals. This endpoint is independent of API liveness and practice-market readiness.
 
 ## How to interpret the data
 
-- The stream counts public posts and replies containing reviewed aliases. It excludes URLs, handles, plain reposts and old imports. Ambiguous words including KSI and Clavicular need additional context. Edits and deletions can revise history. Service observation time governs the window. Hashed account and post identifiers are pseudonymous. The running writer prunes observations older than eight days. Treat snapshots and backups as private and set retention separately.
+- The Bluesky stream counts public posts and replies containing reviewed aliases. It excludes URLs, handles, plain reposts and old imports. Ambiguous words including KSI and Clavicular need additional context. Edits and deletions can revise history. Service observation time governs the window. Hashed account and post identifiers are pseudonymous. The running writer prunes observations older than eight days. Treat snapshots and backups as private and set retention separately.
 - The last contiguous window grows up to 24 hours. A disconnect or more than 90 seconds without an update flags stale data. The worker requests inclusive replay from its last committed cursor. Losing that boundary, an expired cursor or a prolonged gap restarts coverage. Only fully observed UTC days qualify for comparison. Expect two complete days following initial startup before a confirmed signal is possible.
 - The daily signal compares each source’s change in distinct accounts from two days ago to yesterday. The experimental minimum is 10 accounts per day **on each source**. Agreement yields up, down or flat. One qualifying source, disagreement, missing days and low samples cannot produce a shared direction. No audiences are added across platforms. Counts may include bots, coordinated activity and unrelated names. This rule screens out thin samples. It cannot establish authenticity.
 - Failed periodic refreshes flag stale or unavailable observations. A transient outage can leave the most recent snapshot visible with its original time. Hard failures such as an identity mismatch discard that result. If workers stop, Mastodon expires from current status after 12 hours or a date mismatch, YouTube after two hours. Periodic snapshots older than seven days are hidden and discarded by the running collector. Source cooldowns survive restarts. Missing numbers stay null. A verified zero remains zero.

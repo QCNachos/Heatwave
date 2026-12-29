@@ -6,7 +6,9 @@ from sqlalchemy import select
 
 from heatwave.attention import AttentionCache, attention_feed, bp as attention
 from heatwave.db import get_engine
+from heatwave.coverage import bp as coverage
 from heatwave.social import bp as social, init_social
+from heatwave.streams import bp as streams, init_streams
 from heatwave.waitlist import WaitlistEntry, bp as waitlist
 
 
@@ -18,6 +20,9 @@ def create_app() -> Flask:
     for table in (AttentionCache.__table__, WaitlistEntry.__table__):
         table.create(engine, checkfirst=True)
     init_social()
+    init_streams()
+    app.register_blueprint(streams)
+    app.register_blueprint(coverage)
     app.register_blueprint(social)
     app.register_blueprint(attention)
     app.register_blueprint(waitlist)

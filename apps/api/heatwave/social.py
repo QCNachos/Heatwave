@@ -9,14 +9,17 @@ from sqlalchemy.orm import Mapped, mapped_column
 from heatwave.attention import ARTICLES, NAMES
 from heatwave.db import get_engine, session_scope
 from heatwave.models import Base
+from heatwave.discussion import SOURCES, QUERIES, WINDOW, LIMITS, search_url
 from heatwave.sky_feed import init_sky, sky_feed
 from heatwave.tag_feed import TAGS
+from heatwave.streams import ROSTER
 from heatwave.video_feed import CHANNELS
 
 bp = Blueprint("social", __name__)
-INTERVALS = {"mastodon": 6 * 3600, "youtube": 3600}
+INTERVALS = {"mastodon": 6 * 3600, "youtube": 3600, **dict.fromkeys(SOURCES, 6 * 3600)}
 MAX_AGE = 7 * 86400
 MIN_ACCOUNTS = 10
+TWITCH = {info[2]: login for login, info in ROSTER.items() if info[2]}
 
 
 class SocialCache(Base):
@@ -47,11 +50,17 @@ def _iso(t):
 
 def _read(rows, provider, symbol, now):
     tags = provider == "mastodon"
-    mode = "public" if tags else youtube_mode()
-    identity = TAGS.get(symbol) if tags else CHANNELS.get(symbol)
+    if provider in SOURCES:
+        mode, identity = "public", QUERIES[symbol]
+    else:
+        mode = "public" if tags else youtube_mode()
+        identity = TAGS.get(symbol) if tags else CHANNELS.get(symbol)
     result = dict(status="unavailable", mode=mode, observedAt=None, checkedAt=None,
                   staleReason=None, sourceUrl=None)
-    if tags:
+    if provider in SOURCES:
+        result.update(query=identity, count=None, latest=[], days={}, windowDays=WINDOW, examined=None,
+                      limit=LIMITS[provider], sourceUrl=search_url(provider,symbol))
+    elif tags:
         result.update(tag=identity, days=[], sourceUrl=f"https://mastodon.social/api/v1/tags/{identity}")
     else:
         result.update(channelId=identity, channelName=None, videos=[],
@@ -65,7 +74,7 @@ def _read(rows, provider, symbol, now):
         return dict(result, staleReason="not_started")
     result["checkedAt"] = _iso(row.checked)
     data = row.snapshot
-    if not data or data.get("tag" if tags else "channelId") != identity:
+    if not data or data.get("query" if provider in SOURCES else "tag" if tags else "channelId") != identity:
         return dict(result, staleReason=row.error or "missing")
     age = (now - datetime.fromisoformat(data["observedAt"])).total_seconds()
     if age < 0 or age >= MAX_AGE:
@@ -108,10 +117,13 @@ def social_feed(now=None):
         for symbol in ARTICLES:
             tag = _read(rows, "mastodon", symbol, now)
             creators.append(dict(symbol=symbol, name=NAMES[symbol], bluesky=sky[symbol], mastodon=tag,
+                                 twitchLogin=TWITCH.get(symbol),
+                                 coverage={p: _read(rows, p, symbol, now) for p in SOURCES},
                                  youtube=_read(rows, "youtube", symbol, now),
                                  signal=signal(sky[symbol], tag, now.date())))
     return dict(asOf=now.isoformat(timespec="seconds"), creators=creators,
                 x=dict(status="unavailable", reason="requires_paid_access"),
+                searchFresh={p: sum(c["coverage"][p]["status"] == "fresh" for c in creators) for p in SOURCES},
                 fresh={p: sum(c[p]["status"] == "fresh" for c in creators)
                        for p in ("mastodon", "bluesky", "youtube")})
 
@@ -129,5 +141,5 @@ def social_ready():
     if youtube_mode() != "off":
         required["youtube"] = len(CHANNELS)
     ok = all(data["fresh"][p] == n for p, n in required.items())
-    return dict(fresh=data["fresh"], required=required,
+    return dict(fresh=data["fresh"], required=required, searchFresh=data["searchFresh"],
                 confirmed=sum(c["signal"]["state"] == "confirmed" for c in data["creators"])), 200 if ok else 503

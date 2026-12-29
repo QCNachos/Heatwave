@@ -11,7 +11,7 @@ def test_public_routes_are_isolated(tmp_path, monkeypatch):
     reset_engine()
     try:
         with create_app().test_client() as client:
-            assert set(inspect(get_engine()).get_table_names()) == {"attention_cache", "beta_waitlist", "social_cache", "sky_cursor", "sky_mention", "sky_day"}
+            assert set(inspect(get_engine()).get_table_names()) == {"attention_cache", "beta_waitlist", "social_cache", "sky_cursor", "sky_mention", "sky_day", "stream_state"}
             assert client.get("/health").status_code == 200
             assert client.get("/ready").status_code == 503
             assert client.get("/social-ready").status_code == 503

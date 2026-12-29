@@ -1,0 +1,40 @@
+.streams {padding-block:48px 80px}
+.streams h1 {font-size:clamp(36px,4vw,50px);margin:12px 0}
+.streams .eyebrow {justify-content:start}
+.stream-intro,.stream-rules p,.audience-stats small,.stream-name a {color:var(--muted)}
+.stream-grid {display:grid;grid-template-columns:minmax(285px,32%) minmax(0,1fr);align-items:start;gap:24px;margin-top:32px}
+.channel-picker,.stream-focus,.call-history {padding:clamp(18px,2vw,30px)}
+.stream-name,.channel-list button,.call-buttons,.call-buttons button,.source-stamp {display:flex;align-items:center;gap:12px}
+.stream-name>:last-child,.channel-list button>span:last-child {margin-left:auto}
+.stream-name h2 {font-size:23px}
+.stream-name a {font-size:13px}
+.channel-picker .search {margin:20px 0 12px}
+.channel-picker .search input {width:100%;min-width:0}
+.channel-list {max-height:595px;overflow:auto;scrollbar-width:thin;scrollbar-color:#38393e transparent}
+.channel-list button {width:100%;padding:11px 10px;font-size:14px;border-radius:10px;text-align:left}
+.channel-list button:hover {background:#ffffff0a}
+.channel-list button[aria-pressed=true] {background:#ff814e14;box-shadow:inset 0 0 0 1px #ff814e49}
+.channel-list .up {font:500 14px var(--font-mono)}
+.audience-stats {display:grid;grid-template-columns:1fr 1fr;margin:28px 0 18px}
+.audience-stats strong {display:block;font-size:clamp(22px,2.7vw,38px);letter-spacing:-.04em;font-weight:570}
+.view-trail svg {width:100%}
+.trail-empty {display:grid;place-items:center;min-height:110px;color:var(--muted);border-block:1px solid var(--line);text-align:center;font-size:14px}
+.source-stamp {justify-content:space-between;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}
+.call-box {margin-top:23px;padding:20px;border-radius:14px;background:#090b0e;border:1px solid var(--line)}
+.call-box h3 {font-size:18px}
+.call-buttons {margin:15px 0 9px}
+.call-buttons button {flex:1;justify-content:center;border-radius:9px;background:#193c33;color:#69f4c3;min-height:46px;font-weight:570}
+.call-buttons button+button {background:#431e29;color:#ff96a6}
+.call-buttons button:hover:not(:disabled) {filter:brightness(1.25)}
+.stream-focus .see-all {margin-top:20px}
+.call-history {margin:18px 0}
+.call-history .stream-name {margin-bottom:14px}
+.call-history h2 {font-size:19px}
+.saved-call {display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:9px;padding-block:14px;border-top:1px solid var(--line);font-size:13px}
+.saved-call button {text-align:left;color:var(--warm)}
+.stream-rules {padding:10px 14px;font-size:14px}
+.stream-rules summary {cursor:pointer}
+.stream-rules p {margin-top:12px}
+@media(max-width:960px){.stream-grid {grid-template-columns:minmax(0,1fr)}.channel-list {max-height:162px;display:grid;grid-template-columns:1fr 1fr}.stream-grid {gap:15px}}
+@media(max-width:620px){.streams {padding-block:30px}.channel-list {display:block;max-height:135px}.stream-grid {margin-top:20px}.saved-call {grid-template-columns:1fr 1fr}.call-box {padding:14px}.call-buttons button {gap:5px}.stream-name {gap:8px}.stream-name h2 {font-size:18px}.audience-stats small {font-size:11px}.source-stamp {gap:7px}.stream-name .hint {font-size:12px}}
+.channel-picker .tabs {margin-bottom:10px}.channel-picker .tabs button {flex:1;justify-content:center}.channel-list button>span:last-child {white-space:nowrap} .channel-list button>span:last-child.up {font-size:13px}

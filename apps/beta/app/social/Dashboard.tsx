@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowUpRight, ExternalLink, Radio, Search, UsersRound, Hash, TvMinimalPlay } from "lucide-react";
 import { day, integer } from "@/lib/attention";
-import { signalTitle, uses, useSocial, type SocialCreator } from "@/lib/social";
+import { names, type Provider, signalTitle, uses, useSocial, type SocialCreator } from "@/lib/social";
 import { Avatar } from "@/components/Visuals";
 import { XImport } from "@/components/XImport";
 
@@ -98,18 +98,45 @@ function Videos({creator}: {creator: SocialCreator}) {
   </section>;
 }
 
+const fields = {dailymotion:"video titles",peertube:"video titles",lemmy:"post titles",hackernews:"stories & comments"};
+const urls = {dailymotion:"https://www.dailymotion.com/video/",lemmy:"https://lemmy.world/post/",hackernews:"https://news.ycombinator.com/item?id="};
+
+function CoveragePanel({creator}:{creator:SocialCreator}){
+  return <section className="panel feed-box coverage-panel">
+    <div className="feed-head"><h2>Public mentions</h2><span className="symbol">Past 90 days</span></div>
+    <p>Matches in recent search results. A post can mention multiple creators. Open a source for its sample size and recent matches.</p>
+    {(Object.keys(names) as Provider[]).map(k=>{
+      const row=creator.coverage[k];
+      return <details key={k}>
+        <summary><strong>{names[k]}</strong><small>{fields[k]}</small>
+          <span className={row.status==="fresh"?"":"accent"}>{row.status==="fresh"?integer(row.count):row.status}</span>
+        </summary>
+        <p>{row.count===null?"No verified sample yet.":integer(row.count)+" matches in "+row.examined+" results checked (limit "+row.limit+"). "+stamp(row.observedAt)+"."}
+          {" "}<a href={row.sourceUrl!} target="_blank" rel="noreferrer">Search data <ExternalLink size={12}/></a></p>
+        {row.latest.map(m=><div className="mention-item" key={m.id}>
+          {k==="peertube"?<span>{day(m.publishedAt)} · {integer(m.views??null)} views · {integer(m.likes??null)} likes</span>:
+            <a target="_blank" rel="noreferrer" href={urls[k]+m.id}>{day(m.publishedAt)} · Open {k==="dailymotion"?"video":"post"} <ExternalLink size={12}/></a>}
+          {m.comments!=null && <span>{integer(m.comments)} comments</span>}
+        </div>)}
+      </details>
+    })}
+    <p>These samples can miss posts and include unrelated names. Video counts belong to matching clips, which anyone can upload.</p>
+    {creator.twitchLogin&&<Link className="see-all" href={"/streams?channel="+creator.twitchLogin}>See {creator.name} on the Twitch board <ArrowUpRight size={16}/></Link>}
+  </section>;
+}
+
 function Selector({creators, chosen}: {creators: SocialCreator[]; chosen: SocialCreator}) {
   const [search, setSearch] = useState("");
-  const [by, setBy] = useState<"Mastodon" | "Bluesky">("Mastodon");
-  const score = (c: SocialCreator) => by === "Mastodon" ? uses(c) : c.bluesky.authors;
-  const source = (c: SocialCreator) => by === "Mastodon" ? c.mastodon : c.bluesky;
+  const [by, setBy] = useState<"Mastodon" | "Bluesky" | Provider>("dailymotion");
+  const score = (c: SocialCreator) => by === "Mastodon" ? uses(c) : by==="Bluesky" ? c.bluesky.authors : c.coverage[by].count;
+  const source = (c: SocialCreator) => by === "Mastodon" ? c.mastodon : by==="Bluesky" ? c.bluesky : c.coverage[by];
   const matches = creators.filter(c => (c.name + " " + c.symbol).toLowerCase().includes(search.toLowerCase().trim()))
     .sort((a,b) => Number(source(b).status === "fresh") - Number(source(a).status === "fresh") ||
       (score(b) ?? -1) - (score(a) ?? -1) || a.name.localeCompare(b.name));
   return <aside className="panel feed-chooser">
     <label className="search"><Search size={16}/><input aria-label="Find a creator" type="search" value={search} placeholder="Find a creator" onChange={e => setSearch(e.target.value)}/></label>
-    <div className="tabs">{(["Mastodon","Bluesky"] as const).map(p => <button key={p} aria-pressed={by === p} onClick={() => setBy(p)}>{p}</button>)}</div>
-    <div className="source-line"><span>Creator</span><span>{by === "Mastodon" ? "6D tag uses" : "Authors · ≤24h"}</span></div>
+    <div className="tabs">{(["dailymotion","peertube","lemmy","hackernews","Mastodon","Bluesky"] as const).map(p => <button key={p} aria-pressed={by === p} onClick={() => setBy(p)}>{p==="Mastodon"||p==="Bluesky"?p:names[p]}</button>)}</div>
+    <div className="source-line"><span>Creator</span><span>{by === "Mastodon" ? "6D tag uses" : by==="Bluesky" ? "Authors · ≤24h" : "90D matches · sample"}</span></div>
     <div className="creator-list">
       {matches.map(c => <Link key={c.symbol} href={"/social?creator=" + c.symbol}
         aria-current={chosen.symbol === c.symbol ? "page" : undefined} scroll={false}>
@@ -127,7 +154,7 @@ export default function Dashboard() {
     <div className="social-head">
       <div><div className="eyebrow"><Radio size={17}/> Creator research</div><h1>Social feeds</h1>
         <p>Compare public mentions, hashtag activity and video views. Check the coverage behind each count.</p></div>
-      <Link className="secondary" href="/guide#social">How we measure <ArrowUpRight size={16}/></Link>
+      <div className="source-links"><Link href="/credits#coverage">Feed coverage</Link><Link href="/guide#social">How we measure <ArrowUpRight size={16}/></Link></div>
     </div>
     {failed ? <div className="warning" role="alert">Social feeds unavailable. <button onClick={retry}>Retry</button></div> :
       !data ? <p role="status">Loading social feeds…</p> :
@@ -139,6 +166,7 @@ export default function Dashboard() {
             <div><h2>{c.name}</h2><span className="symbol">{c.symbol}</span></div>
             <Link href={"/markets/" + c.symbol}>Practice market <ArrowUpRight size={16}/></Link>
           </div>
+          <CoveragePanel key={"mentions"+c.symbol} creator={c}/>
           <div className="feed-pair"><Tags creator={c}/><Sky creator={c}/></div>
           <Trend creator={c}/>
           <Videos key={c.symbol} creator={c}/>

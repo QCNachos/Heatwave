@@ -53,6 +53,15 @@ services:
       api:
         condition: service_healthy
 
+  stream-worker:
+    <<: *api
+    command: ["python", "stream_worker.py"]
+    environment:
+      DATABASE_URL: sqlite:////app/var/heatwave.db
+    depends_on:
+      api:
+        condition: service_healthy
+
   web:
     build: ./apps/beta
     restart: unless-stopped

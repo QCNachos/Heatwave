@@ -9,7 +9,13 @@ type Source = {
 type Snapshot = Source & { observedAt: string | null; checkedAt: string | null };
 type Video = { id: string; title: string; url: string; publishedAt: string;
   views: number | null; likes: number | null; comments: number | null; ratings: number | null };
+export const names = {dailymotion:"Dailymotion",peertube:"PeerTube",lemmy:"Lemmy",hackernews:"Hacker News"};
+export type Provider = keyof typeof names;
+export type Coverage = Snapshot & { count:number|null; examined:number|null; limit:number; windowDays:number;
+  latest:{id:string;publishedAt:string;views?:number|null;comments?:number|null;likes?:number|null}[] };
 export type SocialCreator = {
+  coverage: Record<Provider,Coverage>;
+  twitchLogin: string | null;
   symbol: string; name: string;
   mastodon: Snapshot & { tag: string; days: {date: string; uses: number; accounts: number}[] };
   bluesky: Source & { since: string | null; until: string | null; coverageSeconds: number;
@@ -24,8 +30,15 @@ type Feed = { creators: SocialCreator[]; asOf: string };
 
 function valid(c: SocialCreator) {
   return /^[A-Z0-9]{1,20}$/.test(c.symbol) && typeof c.name === "string" &&
+    (c.twitchLogin === null || /^[a-z0-9_]{1,30}$/.test(c.twitchLogin)) &&
     [c.mastodon, c.bluesky, c.youtube].every(s => ["fresh","stale","unavailable"].includes(s.status)
       && (!s.sourceUrl || /^https:\/\/(mastodon\.social|bsky\.network|www\.youtube\.com)\//.test(s.sourceUrl))) &&
+    (Object.keys(names) as Provider[]).every(k => {
+      const r=c.coverage[k];
+      return ["fresh","stale","unavailable"].includes(r.status) && (r.count===null || Number.isSafeInteger(r.count))
+        && /^https:\/\/(api\.dailymotion\.com|sepiasearch\.org|lemmy\.world|hn\.algolia\.com)\//.test(r.sourceUrl||"")
+        && Array.isArray(r.latest) && r.latest.every(i=>/^[a-zA-Z0-9-]{1,40}$/.test(i.id));
+    }) &&
     Array.isArray(c.bluesky.daily) && Array.isArray(c.mastodon.days) && Array.isArray(c.signal.dates) &&
     Array.isArray(c.youtube.videos) && c.youtube.videos.every(v => v.url.startsWith("https://www.youtube.com/watch?v="));
 }
