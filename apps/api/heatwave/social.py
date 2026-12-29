@@ -90,6 +90,8 @@ def _read(rows, provider, symbol, now):
         reason = "awaiting_daily_update"
     if provider == "youtube" and "observations" in data:
         cutoff = int(now.timestamp()) - 86400
+        data = dict(data)
+        data.pop("basketTimes", None)
         data = dict(data, observations={key: [p for p in points if p[0] >= cutoff]
                                         for key, points in data["observations"].items()})
     return dict(result, **data, status="stale" if reason else "fresh", staleReason=reason)

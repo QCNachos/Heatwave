@@ -35,6 +35,31 @@ CHANNELS = {
     "KSI": "UCGmnsW623G1r-Chmo5RB4Yw",      # https://www.wikidata.org/wiki/Q16235544#P2397
     "DUKE": "UCO_RC-EuZVTkxm5e8ek1zvA",     # https://www.wikidata.org/wiki/Q124466749#P2397
 }
+# Additional pilot channels. Matching Twitch links on the channel pages, Dec 29 2026.
+PILOT_CHANNELS = {
+    "AGENT00": "UCh2aTKSbIyxpnOsbHsmV-ig",  # https://www.youtube.com/@Agent00
+    "CAEDREL": "UCOFiUtKui6-x4T-J7_DgCag",  # https://www.youtube.com/@Caedrel
+    "EMIRU": "UCZprw7Bxzfh2IysXNnl1S3g",  # https://www.youtube.com/@Emiru
+    "EXTRAEMILY": "UCN4PUx0xlsaGTNPxgQYPjKA",  # https://www.youtube.com/@ExtraEmily
+    "GAULES": "UC5ZTRH1zclthyc6b_D3m2Pw",  # https://www.youtube.com/@Gaules
+    "GOTAGA": "UCCFqUJYKT97UerMmb6DM0bw",  # https://www.youtube.com/@Gotaga
+    "HASANABI": "UCtoaZpBnrd0lhycxYJ4MNOQ",  # https://www.youtube.com/@HasanAbi
+    "JYNXZI": "UCjiXtODGCCulmhwypZAWSag",  # https://www.youtube.com/@Jynxzi
+    "NINJA": "UCAW-NpUFkMyCNrvRSSGIvDQ",  # https://www.youtube.com/@Ninja
+    "PAPAPLATTE": "UCDmbhGe7-wC1a55l5ZYAZJw",  # https://www.youtube.com/@Papaplatte
+    "QTCINDERELLA": "UCAaCnaGdVpNzylKpou646vw",  # https://www.youtube.com/@QTCinderella
+    "THEGREFG": "UCCEmjNPpJYhGDgaEqeeA4HA",  # https://www.youtube.com/@TheGrefg
+    "TRYMACS": "UC6Gc4KQ1ueDnh8x7plaAD3w",  # https://www.youtube.com/@Trymacs
+    "YOURRAGEGAMING": "UCWyDCS2xtZgab_MUlhmpQZA",  # https://www.youtube.com/@YourRAGEGaming
+    "ZERATOR": "UCZ_oIYI9ZNpOfWbpZxWNuRQ",  # https://www.youtube.com/@ZeratoR
+    "ALANZOKA": "UCIwspRtKNszHhIhl36gREjQ",  # https://www.youtube.com/@alanzoka
+    "OHNEPIXEL": "UC3ti8PjJczdDKHSwk7TESkw",  # https://www.youtube.com/@ohnePixel
+    "POKIMANE": "UChXKjLEzAB1K7EZQey7Fm1Q",  # https://www.youtube.com/@pokimane
+    "SHROUD": "UCoz3Kpu5lv-ALhR4h9bDvcw",  # https://www.youtube.com/@shroud
+    "SUMMIT1G": "UC9XKrQI5N24RDzZA8fheEjg",  # https://www.youtube.com/@summit1g
+    "TARIK": "UCTbtlMEiBfs0zZLQyJzR0Uw",  # https://www.youtube.com/@tarik
+    "XQC": "UCmDTrq0LNgPodDOFZiSbsww",  # https://www.youtube.com/@xQcOW
+}
 _YT = "https://www.youtube.com"
 _API = "https://youtube.googleapis.com/youtube/v3/"
 _VIDEO = re.compile(r"[A-Za-z0-9_-]{11}")
@@ -185,7 +210,7 @@ def _official(http, cid: str, key: str) -> tuple[str, list[dict]]:
 
 def fetch_channel(symbol: str, http: requests.Session | None = None, *, api_key: str | None = None) -> dict:
     """One pinned creator, latest public uploads. No implicit provider fallback."""
-    cid = CHANNELS.get(symbol)
+    cid = CHANNELS.get(symbol) or PILOT_CHANNELS.get(symbol)
     if not cid:
         raise VideoFeedError("unmapped_channel")
     try:
@@ -213,9 +238,14 @@ def with_history(previous, current):
     """Keep raw counters for videos still in the feed, never join on position."""
     at = int(datetime.fromisoformat(current["observedAt"]).timestamp())
     series = {}
+    stamps = []
     if previous and previous["channelId"] == current["channelId"]:
         prior = int(datetime.fromisoformat(previous["observedAt"]).timestamp())
         if 0 < at - prior <= 86400:
+            def basket(snapshot):
+                return {(v["id"], v.get("publishedAt")) for v in snapshot["videos"]}
+            if basket(previous) == basket(current):
+                stamps = [t for t in previous.get("basketTimes", [prior]) if at - 86400 <= t < at]
             for upload in previous["videos"]:
                 key = (upload["id"], upload.get("publishedAt"))
                 history = previous.get("observations", {}).get(upload["id"], [])
@@ -230,4 +260,4 @@ def with_history(previous, current):
             points.append([at, video["views"]])
         if points:
             observations[video["id"]] = points[-25:]
-    return dict(current, observations=observations)
+    return dict(current, observations=observations, basketTimes=stamps[-4:]+[at])

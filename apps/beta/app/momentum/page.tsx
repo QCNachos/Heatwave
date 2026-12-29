@@ -9,6 +9,7 @@ export default function MomentumPage(){
     <div className="eyebrow">Creator Index V2 · Paper lab</div>
     <h1>When does the wave turn?</h1>
     <p>Follow hourly activity and the extra points a creator earns when it speeds up. Compare the index with a simulated market price and see who pays funding.</p>
+    <Link href="/research">V3 research · Compare short returns and platform coverage →</Link>
     <Replay/>
     <section>
       <div className="eyebrow">01 / Check the math</div>

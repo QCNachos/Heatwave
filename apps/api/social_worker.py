@@ -12,7 +12,7 @@ from heatwave.db import session_scope
 from heatwave.discussion import SOURCES, QUERIES, FeedError, fetch_sample
 from heatwave.social import community_enabled, INTERVALS, MAX_AGE, SocialCache, init_social, youtube_mode
 from heatwave.tag_feed import TAGS, TagFeedError, fetch_tag
-from heatwave.video_feed import CHANNELS, VideoFeedError, fetch_channel, with_history
+from heatwave.video_feed import CHANNELS, PILOT_CHANNELS, VideoFeedError, fetch_channel, with_history
 
 
 def _fetch(provider, symbol, mode, http):
@@ -29,6 +29,8 @@ def _fetch(provider, symbol, mode, http):
 def refresh_provider(provider, http, pause=time.sleep):
     mode = youtube_mode() if provider == "youtube" else "public"
     identities = QUERIES if provider in SOURCES else TAGS if provider == "mastodon" else CHANNELS
+    if provider == "youtube" and os.getenv("HEATWAVE_COHORT") == "on" and mode == "atom":
+        identities = {**CHANNELS, **PILOT_CHANNELS}
     now = int(time.time())
     due = set(identities)
     blocked = 0

@@ -6,7 +6,7 @@ export const config = { api: { bodyParser: { sizeLimit: "2kb" } } };
 // Only forward the public actions. Never relay cookies, arbitrary URLs or browser-supplied IPs.
 export default async function api(req: NextApiRequest, res: NextApiResponse) {
   const endpoint = req.query.endpoint;
-  const allowed = ["coverage","live","streams","attention","social","waitlist"];
+  const allowed = ["cohort","coverage","live","streams","attention","social","waitlist"];
   if (typeof endpoint !== "string" || !allowed.includes(endpoint)) return res.status(404).end();
   const join = endpoint === "waitlist";
   const method = join ? "POST" : "GET";
@@ -28,7 +28,7 @@ export default async function api(req: NextApiRequest, res: NextApiResponse) {
     });
     const result = await upstream.json();
     if (upstream.status === 429) res.setHeader("Retry-After", upstream.headers.get("retry-after") || "60");
-    if (!join && endpoint !== "streams" && upstream.ok) res.setHeader("Cache-Control", "public, max-age=30");
+    if (!join && endpoint !== "streams" && endpoint !== "cohort" && upstream.ok) res.setHeader("Cache-Control", "public, max-age=30");
     return res.status(upstream.status).json(result);
   } catch {
     return res.status(503).json({ error: "unavailable" });

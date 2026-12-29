@@ -7,6 +7,7 @@ export default function IndexPage(){
   return <main className="beta-container index-page">
     <div className="eyebrow">Heatwave · Methodology 01</div>
     <h1>Creator Index</h1>
+    <p><Link className="accent" href="/research">V3 research · Check both sides and platform coverage →</Link></p>
     <Link className="accent" href="/momentum">Explore V2 · Hourly momentum, prices and funding →</Link>
     <p className="ix-intro">Start at 100. A reading of 120 means the audience grew 20%. A reading of 90 means it fell 10%.</p>
     <div className="ix-columns">

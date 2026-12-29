@@ -1,5 +1,7 @@
 # Heatwave
 
+[V3 research](http://localhost:3000/research) compares position sizes, momentum bonuses and matched YouTube/Twitch coverage for 26 creators. See the [results and pilot checks](apps/beta/RESEARCH.md).
+
 [Momentum V2](http://localhost:3000/momentum) adds an hourly index calculator, platform contributions and a paper long/short replay. Read the [methodology and historical checks](apps/beta/MOMENTUM.md).
 
 The [Creator Index](http://localhost:3000/creator-index) compares current Twitch viewers with the same live broadcast roughly 15 minutes earlier. **End ÷ start × 100**. A rise from 10,000 to 12,000 gives 120. Open a live row to audit the arithmetic. The [video panel](http://localhost:3000/social?platform=youtube) displays YouTube counters separately.
@@ -123,6 +125,7 @@ python apps/beta/tests/streams.py http://127.0.0.1:3000
 python apps/beta/tests/profiles.py http://127.0.0.1:3000
 python apps/beta/tests/momentum.py http://127.0.0.1:3000
 python apps/beta/tests/momentum_v2.py http://127.0.0.1:3000
+python apps/beta/tests/research.py http://127.0.0.1:3000
 python apps/beta/tests/creator_index.py http://127.0.0.1:3000
 # Separately, against the refreshed pilot configuration only
 python apps/beta/tests/pilot.py http://127.0.0.1:3000
