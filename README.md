@@ -2,7 +2,21 @@
 
 Heatwave lets visitors predict how a Twitch audience will change in 15 minutes and practice long and short positions on daily creator attention. No login, wallet, payments or API keys are required for the default beta. Twitch calls use public viewer readings. Daily practice prices still use English Wikipedia pageviews. Explore [social activity](http://localhost:3000/social), check [source coverage](http://localhost:3000/credits#coverage) and read the [collection guide](SOCIAL_DATA.md). The [Solana and CSV development lab](LAB.md) runs separately.
 
-## Run the beta
+## Run the keyless pilot
+
+Use this on a fresh private installation where YouTube syndication is permitted. The pilot starts Twitch audience tracking and hourly YouTube checks, keeps Wikipedia practice markets and leaves community search, Mastodon and the continuous Bluesky connection off. No social API keys are required. A separate Compose project isolates its database. Stop the full beta first if it already owns port 3000.
+
+```sh
+docker compose -p heatwave-pilot -f docker-compose.yml -f compose.pilot.yaml up -d --build
+```
+
+Open [social feeds](http://localhost:3000/social) and choose YouTube, or open [Twitch](http://localhost:3000/streams) and choose 15m change. Check [coverage](http://localhost:3000/credits#coverage). A first reading establishes a baseline. Twitch movement normally needs four consecutive observations and YouTube history needs two hourly checks. No demo readings fill gaps.
+
+```sh
+docker compose -p heatwave-pilot -f docker-compose.yml -f compose.pilot.yaml down
+```
+
+## Run the full beta
 
 From the repository root with a current Docker Compose v2 installation, run
 
@@ -91,7 +105,7 @@ npm run build
 npm start
 ```
 
-To run all five browser checks, target **only a disposable beta instance**. The second test submits an example.org address. Set `CHROMIUM_PATH` to use a specific browser binary.
+To run all six full-stack browser checks, target **only a disposable beta instance**. The second test submits an example.org address. Set `CHROMIUM_PATH` to use a specific browser binary.
 
 ```sh
 python -m pip install playwright
@@ -101,6 +115,9 @@ python apps/beta/tests/discovery.py http://127.0.0.1:3000
 python apps/beta/tests/social.py http://127.0.0.1:3000
 python apps/beta/tests/streams.py http://127.0.0.1:3000
 python apps/beta/tests/profiles.py http://127.0.0.1:3000
+python apps/beta/tests/momentum.py http://127.0.0.1:3000
+# Separately, against the refreshed pilot configuration only
+python apps/beta/tests/pilot.py http://127.0.0.1:3000
 ```
 
 The full legacy API suite requires `apps/api/requirements.txt` and the included CSV. Run `python -m pytest -q` from `apps/api` with those dependencies installed.

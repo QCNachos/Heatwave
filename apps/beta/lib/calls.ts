@@ -61,3 +61,24 @@ export function resolveCall(call:Call, feed:Streams):Call {
   }
   return feed.asOf>target+420 ? invalid : call;
 }
+
+// Use the nearest sample to 15 minutes (±90s). Both counter series must
+// agree on direction across the same uninterrupted broadcast.
+export function audienceMove(c:Channel,now:number){
+  if(!eligible(c,now))return null;
+  const end=c.history.at(-1)!;
+  let start:Reading|undefined;
+  let prev=end.at;
+  for(let i=c.history.length-1;i>=0;i--){
+    const p=c.history[i];
+    const span=end.at-p.at;
+    if(span>horizon+90||prev-p.at>480||p.session!==end.session||p.check!=="close"||
+       p.viewers==null||p.secondary==null)break;
+    if(Math.abs(span-horizon)<=90&&(!start||Math.abs(span-horizon)<Math.abs(end.at-start.at-horizon)))start=p;
+    prev=p.at;
+  }
+  if(!start||end.secondary==null)return null;
+  const delta=end.viewers!-start.viewers!;
+  if(Math.sign(delta)!==Math.sign(end.secondary-start.secondary!))return null;
+  return {delta,seconds:end.at-start.at,base:start.viewers!,from:start.at};
+}

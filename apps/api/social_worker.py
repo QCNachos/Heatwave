@@ -10,9 +10,9 @@ from sqlalchemy import select, update
 
 from heatwave.db import session_scope
 from heatwave.discussion import SOURCES, QUERIES, FeedError, fetch_sample
-from heatwave.social import INTERVALS, MAX_AGE, SocialCache, init_social, youtube_mode
+from heatwave.social import community_enabled, INTERVALS, MAX_AGE, SocialCache, init_social, youtube_mode
 from heatwave.tag_feed import TAGS, TagFeedError, fetch_tag
-from heatwave.video_feed import CHANNELS, VideoFeedError, fetch_channel
+from heatwave.video_feed import CHANNELS, VideoFeedError, fetch_channel, with_history
 
 
 def _fetch(provider, symbol, mode, http):
@@ -81,7 +81,7 @@ def refresh_provider(provider, http, pause=time.sleep):
             row.cooldown = now + delay if delay else 0
             row.due = now + (max(delay, 3600 if provider in SOURCES else 300) if error else INTERVALS[provider])
             if data:
-                row.snapshot = data
+                row.snapshot = with_history(row.snapshot, data) if provider == "youtube" else data
                 if provider == "mastodon":
                     # Refresh shortly after the UTC cutoff, even on a late first run.
                     row.due = min(row.due, (now // 86400 + 1) * 86400 + 120)
@@ -100,9 +100,10 @@ def main():
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     init_social()
+    providers = INTERVALS if community_enabled() else ("youtube",)
     with requests.Session() as http:
         while True:
-            results = {provider: refresh_provider(provider, http) for provider in INTERVALS}
+            results = {provider: refresh_provider(provider, http) for provider in providers}
             if args.once:
                 logging.info("Refresh status %s", results)
                 return int(not all(results.values()))

@@ -139,3 +139,26 @@ def test_no_atom_fallback_or_secret_in_error(response, reason, seconds):
     assert exc.value.reason == reason and exc.value.retry_after == seconds
     assert "never-log" not in str(exc.value)
     assert http.get.call_count == 1
+
+
+def test_old_http_date_cannot_refresh_a_counter():
+    old = {"Date": "Thu, 01 Jan 1970 00:00:00 GMT"}
+    with pytest.raises(VideoFeedError, match="stale_response"):
+        fetch_channel("MRBEAST", _client(_reply(_feed(_entry()), headers=old)))
+
+
+def test_history_survives_reordering_and_counter_corrections():
+    from heatwave.video_feed import with_history
+    def sample(hour, values):
+        from datetime import UTC
+        return dict(channelId=CID, observedAt=datetime.fromtimestamp(1800000000+hour*3600,UTC).isoformat(),
+                    videos=[dict(id=k,views=v,publishedAt="stable") for k,v in values])
+    first = sample(0,[("a",12),("b",0),("c",18)])
+    second = with_history(first, sample(1,[("b",None),("a",10),("d",5)]))
+    assert second["observations"] == {"a":[[1800000000,12],[1800003600,10]],
+                                      "b":[[1800000000,0]],"d":[[1800003600,5]]}
+    assert "observations" not in first
+    third = with_history(second, sample(25,[("a",22)]))
+    assert third["observations"]["a"] == [[1800003600,10],[1800090000,22]]
+    for old in (dict(first,channelId="changed"),sample(3,[("a",0)]),dict(first,videos=[dict(id="a",views=9)])):
+        assert len(with_history(old, sample(1,[("a",2)]))["observations"]["a"])==1

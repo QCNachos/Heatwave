@@ -75,7 +75,11 @@ def _read(http, url, *, key=None, **params) -> bytes:
             raise VideoFeedError("access_denied", 3600)
         if response.status_code != 200:
             raise VideoFeedError("source_error")
-        if int(response.headers.get("Age", 0)) > 3600:
+        if response.headers.get("Date"):
+            sent = parsedate_to_datetime(response.headers["Date"])
+            if not sent.tzinfo or not -120 <= (datetime.now(UTC)-sent).total_seconds() <= 3600:
+                raise VideoFeedError("stale_response")
+        if not 0 <= int(response.headers.get("Age", 0)) <= 3600:
             raise VideoFeedError("stale_response")
         data = bytearray()
         for chunk in response.iter_content(16384):
@@ -203,3 +207,27 @@ def fetch_channel(symbol: str, http: requests.Session | None = None, *, api_key:
         raise VideoFeedError("source_error") from None
     except (KeyError, TypeError, ValueError, ET.ParseError, RecursionError, OverflowError, AttributeError):
         raise VideoFeedError("invalid_payload") from None
+
+
+def with_history(previous, current):
+    """Keep raw counters for videos still in the feed, never join on position."""
+    at = int(datetime.fromisoformat(current["observedAt"]).timestamp())
+    series = {}
+    if previous and previous["channelId"] == current["channelId"]:
+        prior = int(datetime.fromisoformat(previous["observedAt"]).timestamp())
+        if 0 < at - prior <= 86400:
+            for upload in previous["videos"]:
+                key = (upload["id"], upload.get("publishedAt"))
+                history = previous.get("observations", {}).get(upload["id"], [])
+                # Upgrade a pre-history cache without losing the first observation.
+                if not history and upload.get("views") is not None:
+                    history = [[prior, upload["views"]]]
+                series[key] = [[t, n] for t, n in history if at - 86400 <= t < at]
+    observations = {}
+    for video in current["videos"]:
+        points = series.get((video["id"], video.get("publishedAt")), [])
+        if video["views"] is not None:
+            points.append([at, video["views"]])
+        if points:
+            observations[video["id"]] = points[-25:]
+    return dict(current, observations=observations)

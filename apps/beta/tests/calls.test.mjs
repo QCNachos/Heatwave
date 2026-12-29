@@ -41,3 +41,18 @@ test("rejects malformed histories, future samples and duplicate timestamps",()=>
  assert.equal(validFeed(feed([...first,point(1000)])),false);
  assert.equal(validFeed(feed([{...point(1),secondary:null}])),false);
 });
+
+import {audienceMove} from "../lib/calls.ts";
+test("viewer movement follows matching, continuous broadcast samples",()=>{
+ const move=(history,now=1010)=>audienceMove({...c,history},now);
+ assert.equal(move(first).delta,-70);
+ assert.equal(move(first,1360),null);
+ assert.equal(move([...first.slice(0,3),point(1010,150)]).delta,50);
+ assert.equal(move([...first.slice(0,3),point(1010,100)]).delta,0);
+ assert.equal(move([...first.slice(0,3),{...point(1010,150),secondary:90}]),null);
+ assert.equal(move([first[0],...first.slice(2)]),null);
+ assert.equal(move(first.slice(1)),null);
+ for(const update of [{session:"98"},{check:"single"},{check:"diverged"},{secondary:null}]){
+  assert.equal(move([first[0],{...first[1],...update},...first.slice(2)]),null);
+ }
+});

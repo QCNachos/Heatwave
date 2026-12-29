@@ -156,3 +156,19 @@ def test_account_direction_requires_both_platforms(authors, accounts, state, dir
     assert signal(b, m, NOW.date() + timedelta(days=1))["state"] == "insufficient"
     assert signal(dict(b,status="stale"), m, NOW.date())["direction"] is None
     assert signal(dict(b,daily=b["daily"][-1:]), m, NOW.date())["direction"] is None
+
+
+def test_mainstream_pilot_excludes_unused_collectors(monkeypatch):
+    import beta
+    import heatwave.social as social
+    monkeypatch.setenv("HEATWAVE_COMMUNITY", "off")
+    monkeypatch.setenv("HEATWAVE_YOUTUBE_MODE", "atom")
+    monkeypatch.setattr(social, "sky_feed", lambda *a: pytest.fail("Unexpected Bluesky read"))
+    monkeypatch.setattr(social, "CHANNELS", worker.CHANNELS)
+    monkeypatch.setattr(worker, "_fetch", lambda *args: VIDEOS)
+    assert refresh("youtube")
+    assert social_feed(NOW)["community"] is False
+    assert read("youtube")["status"]=="fresh"
+    client=beta.create_app().test_client()
+    assert client.get("/social-ready").json["required"]=={"youtube":1}
+    assert [v["name"] for v in client.get("/api/coverage").json["sources"]]==["Twitch","YouTube","Wikipedia"]

@@ -21,12 +21,12 @@ export type SocialCreator = {
   bluesky: Source & { since: string | null; until: string | null; coverageSeconds: number;
     gapCount: number; posts: number | null; authors: number | null;
     daily: {date: string; posts: number; authors: number}[] };
-  youtube: Snapshot & { channelId: string | null; channelName: string | null; videos: Video[]; mode: string };
+  youtube: Snapshot & { channelId: string | null; channelName: string | null; videos: Video[]; mode: string; observations?: Record<string,[number,number][]> };
   signal: { state: "insufficient" | "single_source" | "disagree" | "confirmed";
     accountChanges: {bluesky?: number; mastodon?: number}; direction: "up" | "down" | "flat" | null;
     minAccounts: number; dates: string[] };
 };
-type Feed = { creators: SocialCreator[]; asOf: string };
+type Feed = { community?:boolean; creators: SocialCreator[]; asOf: string };
 
 function valid(c: SocialCreator) {
   return /^[A-Z0-9]{1,20}$/.test(c.symbol) && typeof c.name === "string" &&
@@ -40,6 +40,8 @@ function valid(c: SocialCreator) {
         && Array.isArray(r.latest) && r.latest.every(i=>/^[a-zA-Z0-9-]{1,40}$/.test(i.id));
     }) &&
     Array.isArray(c.bluesky.daily) && Array.isArray(c.mastodon.days) && Array.isArray(c.signal.dates) &&
+    Object.values(c.youtube.observations??{}).every(points=>Array.isArray(points)&&points.length<=25&&
+      points.every(([t,n],i)=>Number.isSafeInteger(t)&&t>0&&t<1e11&&(!i||t>points[i-1][0])&&Number.isSafeInteger(n)&&n>=0)) &&
     Array.isArray(c.youtube.videos) && c.youtube.videos.every(v => v.url.startsWith("https://www.youtube.com/watch?v="));
 }
 

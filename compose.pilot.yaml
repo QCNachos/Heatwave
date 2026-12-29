@@ -1,0 +1,13 @@
+# Fresh private pilot with no social API keys. Use only where permitted.
+services:
+  api:
+    environment:
+      HEATWAVE_YOUTUBE_MODE: atom
+      HEATWAVE_COMMUNITY: "off"
+  social-worker:
+    environment:
+      HEATWAVE_YOUTUBE_MODE: atom
+      HEATWAVE_COMMUNITY: "off"
+      YOUTUBE_API_KEY: ""
+  sky-worker:
+    profiles: ["community"]

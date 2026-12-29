@@ -2,7 +2,7 @@
 import {useState} from "react";
 import Link from "next/link";
 import {integer} from "@/lib/attention";
-import {parsePage,compare,maxSize,type Sample} from "@/lib/profile";
+import {clipMoves,parsePage,compare,maxSize,type Sample} from "@/lib/profile";
 import observations from "@/lib/observations";
 import handles from "@/lib/handles.json";
 import annual from "@/lib/annual.json";
@@ -10,20 +10,32 @@ import type {SocialCreator} from "@/lib/social";
 
 const signed=(v:number)=>(v>0?"+":"")+integer(v);
 function Reading({sample:s,before}:{sample:Sample;before?:Sample}){
-  const changes=before?compare(before,s):[];
+  const [hours,enter]=useState("");
+  const movement=before?clipMoves(before,s,hours):null;
+  const changes=movement?.rows??[];
+  const sorted=[...s.clips].sort((a,b)=>
+    (changes.find(v=>v.id===b.id)?.change??-Infinity)-(changes.find(v=>v.id===a.id)?.change??-Infinity));
   return <div className="profile-result">
     <h3>{s.platform} · @{s.handle}</h3>
     <div className="profile-counts">{Object.entries(s.metrics).map(([key,n])=>
       <div key={key}><small>{key}</small><strong>{integer(n)}</strong>
       {before?.metrics[key]!=null&&<small>Change {signed(n-before.metrics[key])}</small>}</div>)}</div>
-    {s.clips.length>0&&<details>
+    {movement&&before?.clips.length!==0&&<div className="clip-summary">
+      <strong>{changes.length} matched · {movement.added} only in newer file · {movement.missing} missing from newer file</strong>
+      {changes.length>0?<><label>Hours between captures
+        <input type="text" inputMode="decimal" maxLength={8} placeholder="Optional" value={hours} onChange={e=>enter(e.target.value)}/>
+      </label>
+      <p>{hours&&!movement.perHour?"Enter 0.25 to 8,760 hours using a decimal point.":"Sorted by play change on matching videos. Rates use your time interval. Falling counts can reflect revisions."}</p></>:
+        <p>No overlapping videos. No change can be calculated.</p>}
+    </div>}
+    {s.clips.length>0&&<details open={!!before}>
       <summary>{s.clips.length} sampled {s.clips.length===1?"video":"videos"} · play counts</summary>
-      {before&&<p>{changes.length} matching video IDs. Changes compare the first file to the second.</p>}
-      {s.clips.map((v,i)=>{
+      {sorted.map((v,i)=>{
         const diff=changes.find(x=>x.id===v.id);
-        return <div className="video-row" key={v.id}>
-          <a href={"https://www.tiktok.com/@"+s.handle+"/video/"+v.id} target="_blank" rel="noreferrer">Video {i+1} ↗</a>
-          <span>{integer(v.plays)}{diff?" ("+signed(diff.change)+")":""}</span>
+        return <div className="video-row clip-row" key={v.id}>
+          <a href={"https://www.tiktok.com/@"+s.handle+"/video/"+v.id} target="_blank" rel="noreferrer">{before?"…"+v.id.slice(-7):"Video "+(i+1)} ↗</a>
+          <span>{integer(v.plays)}{diff?<small className={diff.change<0?"down":"up"}>{signed(diff.change)}
+            {diff.rate!=null?" · ≈ "+integer(diff.rate)+"/h":""}</small>:before?<small>Newer file only</small>:null}</span>
         </div>
       })}
     </details>}
@@ -47,7 +59,7 @@ export function Inspector(){
     <div className="feed-head"><h2>Compare profile snapshots</h2><span className="symbol">Private · this tab</span></div>
     <p>Open authorized HTML source files from a TikTok creator embed, profile or video, an English Facebook Page or an Instagram profile embed. Choose the older file first, then a newer file for the same account. Up to 5 MB per file.</p>
     <p>Files stay in memory. We don’t execute the page or verify when it was saved. Counts can be rounded. Changes follow file order.</p>
-    {files.length>0&&<Reading sample={files[files.length-1]} before={files.length===2?files[0]:undefined}/>}
+    {files.length>0&&<Reading key={files.length} sample={files[files.length-1]} before={files.length===2?files[0]:undefined}/>}
     {err&&<p role="alert">Couldn’t match this file. Check its size, source format and account ID.</p>}
     <div className="profile-actions">
       {files.length<2&&<label className="snapshot-file">{files.length?"Compare newer file":"Open profile HTML"}
@@ -55,6 +67,7 @@ export function Inspector(){
           const f=e.target.files?.[0]; e.target.value=""; if(f)void load(f);
         }}/>
       </label>}
+      {files.length===2&&<button onClick={()=>set([files[1]])}>Use latest as baseline</button>}
       {(files.length>0||err)&&<button disabled={busy} onClick={()=>{set([]);error(false)}}>Clear profiles</button>}
     </div>
   </section>

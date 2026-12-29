@@ -27,7 +27,8 @@ def coverage():
     for row in streams:
         if row["history"]:
             row["observedAt"] = datetime.fromtimestamp(row["history"][-1]["at"],UTC).isoformat()
-    profiles = social_feed(now)["creators"]
+    social = social_feed(now)
+    profiles = social["creators"]
     def source(name):
         return [c[name] for c in profiles]
 
@@ -43,5 +44,7 @@ def coverage():
     for name in SOURCES:
         items.append(_summary(titles[name],[c["coverage"][name] for c in profiles],
                               lambda r:r["count"],"with matches · 90d sample"))
+    if not social["community"]:
+        items = items[:2]
     items.append(_summary("Wikipedia",attention_feed()["markets"],lambda r:r["views"],"with views · daily"))
     return dict(sources=items,asOf=now.isoformat(timespec="seconds")),200,{"Cache-Control":"public, max-age=30"}

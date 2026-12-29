@@ -87,3 +87,12 @@ export function annualReport(html:string){
   check(rows.length===6&&new Set(rows.map(r=>r.name)).size===6);
   return rows;
 }
+
+export function clipMoves(a:Sample,b:Sample,hours:string){
+  const duration=/^\d{1,4}(\.\d{1,3})?$/.test(hours)?Number(hours):0;
+  const perHour=duration>=0.25&&duration<=8760;
+  const rows=compare(a,b).sort((x,y)=>y.change-x.change).map(v=>({
+    ...v,rate:perHour&&v.change>=0?Math.round(v.change/duration):null
+  }));
+  return {rows,perHour,added:b.clips.length-rows.length,missing:a.clips.length-rows.length};
+}

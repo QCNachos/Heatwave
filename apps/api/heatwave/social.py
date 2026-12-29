@@ -39,6 +39,10 @@ def init_social():
     init_sky()
 
 
+def community_enabled():
+    return os.getenv("HEATWAVE_COMMUNITY", "on") != "off"
+
+
 def youtube_mode():
     mode = os.getenv("HEATWAVE_YOUTUBE_MODE", "off")
     return mode if mode in ("atom", "data_api") else "off"
@@ -84,6 +88,10 @@ def _read(rows, provider, symbol, now):
         reason = "worker_idle"
     if tags and not reason and data["days"][-1]["date"] != (now.date() - timedelta(days=1)).isoformat():
         reason = "awaiting_daily_update"
+    if provider == "youtube" and "observations" in data:
+        cutoff = int(now.timestamp()) - 86400
+        data = dict(data, observations={key: [p for p in points if p[0] >= cutoff]
+                                        for key, points in data["observations"].items()})
     return dict(result, **data, status="stale" if reason else "fresh", staleReason=reason)
 
 
@@ -110,18 +118,25 @@ def signal(sky, tag, today):
 
 def social_feed(now=None):
     now = now or datetime.now(UTC)
-    sky = sky_feed(int(now.timestamp()))
+    community = community_enabled()
+    sky = sky_feed(int(now.timestamp())) if community else {}
     creators = []
     with session_scope() as session:
         rows = {(r.provider, r.symbol): r for r in session.scalars(select(SocialCache))}
         for symbol in ARTICLES:
-            tag = _read(rows, "mastodon", symbol, now)
-            creators.append(dict(symbol=symbol, name=NAMES[symbol], bluesky=sky[symbol], mastodon=tag,
+            cache = rows if community else {}
+            tag = _read(cache, "mastodon", symbol, now)
+            blue = sky[symbol] if community else dict(status="unavailable", staleReason="disabled",
+                    since=None, until=None, sourceUrl=None, coverageSeconds=0, gapCount=0,
+                    authors=None, posts=None, daily=[])
+            if not community:
+                tag["staleReason"] = "disabled"
+            creators.append(dict(symbol=symbol, name=NAMES[symbol], bluesky=blue, mastodon=tag,
                                  twitchLogin=TWITCH.get(symbol),
-                                 coverage={p: _read(rows, p, symbol, now) for p in SOURCES},
+                                 coverage={p: _read(cache, p, symbol, now) for p in SOURCES},
                                  youtube=_read(rows, "youtube", symbol, now),
-                                 signal=signal(sky[symbol], tag, now.date())))
-    return dict(asOf=now.isoformat(timespec="seconds"), creators=creators,
+                                 signal=signal(blue, tag, now.date())))
+    return dict(asOf=now.isoformat(timespec="seconds"), creators=creators, community=community,
                 x=dict(status="unavailable", reason="requires_paid_access"),
                 searchFresh={p: sum(c["coverage"][p]["status"] == "fresh" for c in creators) for p in SOURCES},
                 fresh={p: sum(c[p]["status"] == "fresh" for c in creators)
@@ -137,9 +152,9 @@ def public_feed():
 def social_ready():
     data = social_feed()
     total = len(data["creators"])
-    required = {"bluesky": total, "mastodon": len(TAGS)}
+    required = {"bluesky": total, "mastodon": len(TAGS)} if data["community"] else {}
     if youtube_mode() != "off":
         required["youtube"] = len(CHANNELS)
-    ok = all(data["fresh"][p] == n for p, n in required.items())
+    ok = bool(required) and all(data["fresh"][p] == n for p, n in required.items())
     return dict(fresh=data["fresh"], required=required, searchFresh=data["searchFresh"],
                 confirmed=sum(c["signal"]["state"] == "confirmed" for c in data["creators"])), 200 if ok else 503

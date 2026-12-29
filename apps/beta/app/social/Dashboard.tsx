@@ -77,6 +77,31 @@ function Trend({creator}: {creator: SocialCreator}) {
   </details>;
 }
 
+function CounterHistory({points}:{points:[number,number][]}){
+  if(!points.length)return null;
+  if(points.length===1)return <small className="first-counter">First reading saved · waiting for the next check</small>;
+  const low=Math.min(...points.map(p=>p[1])), high=Math.max(...points.map(p=>p[1]));
+  const first=points[0][0],last=points.at(-1)![0];
+  const x=(t:number)=>8+484*(t-first)/(last-first);
+  const y=(v:number)=>low===high?44:78-(v-low)*68/(high-low);
+  const stamp=(t:number)=>new Date(t*1000).toISOString().slice(5,16).replace("T"," ");
+  return <details className="video-history">
+    <summary>{points.length} readings · {integer(points[0][1])} → {integer(points.at(-1)![1])} views</summary>
+    <svg viewBox="0 0 500 90" role="img" aria-label="Cumulative YouTube views by collection time">
+      {points.map(([t,n],i)=>{
+        const prev=points[i-1];
+        return <g key={t}>
+          {prev&&t-prev[0]<=5400&&<line x1={x(prev[0])} x2={x(t)} y1={y(prev[1])} y2={y(n)} stroke="currentColor" strokeWidth={2}/>}
+          <circle cx={x(t)} cy={y(n)} r={3} fill="currentColor"><title>{stamp(t)} UTC · {integer(n)}</title></circle>
+        </g>
+      })}
+    </svg>
+    <div className="counter-table">{points.slice().reverse().map(([t,n])=>
+      <div className="source-line" key={t}><time>{stamp(t)} UTC</time><strong>{integer(n)}</strong></div>)}</div>
+    <p>Hourly checks over the past 24 hours. Breaks show gaps over 90 minutes. Counters can lag or be revised.</p>
+  </details>
+}
+
 function Videos({creator}: {creator: SocialCreator}) {
   const y = creator.youtube;
   const [all, setAll] = useState(false);
@@ -87,12 +112,12 @@ function Videos({creator}: {creator: SocialCreator}) {
         <a href={y.sourceUrl!} target="_blank" rel="noreferrer">{y.channelName} <ExternalLink size={13}/></a></div>
       <div className="video-row hint"><span>Latest uploads</span><span>Cumulative views</span></div>
       {y.videos.slice(0, all ? undefined : 3).map(v =>
-        <a className="video-row" key={v.id} href={v.url} target="_blank" rel="noreferrer">
+        <div key={v.id}><a className="video-row" href={v.url} target="_blank" rel="noreferrer">
           <div>{v.title} <ExternalLink size={12}/>
             <small>{day(v.publishedAt, true)}{v.likes !== null && " · " + integer(v.likes) + " likes"}
               {v.comments !== null && " · " + integer(v.comments) + " comments"}</small></div>
           <strong>{integer(v.views)}</strong>
-        </a>)}
+        </a><CounterHistory points={y.observations?.[v.id]??[]}/></div>)}
       {y.videos.length > 3 && <button className="more" onClick={() => setAll(!all)}>{all ? "Show fewer" : "All " + y.videos.length + " uploads"}</button>}
     </> : <p>{!y.channelId ? "No verified channel mapping for this creator." :
       y.staleReason === "disabled" ? "Video collection is off on this server." :
@@ -127,9 +152,10 @@ function CoveragePanel({creator}:{creator:SocialCreator}){
   </section>;
 }
 
-function Selector({creators, chosen}: {creators: SocialCreator[]; chosen: SocialCreator}) {
+type Sort = "TikTok" | "YouTube" | "Mastodon" | "Bluesky" | Provider;
+function Selector({creators, chosen, by, setBy, community}: {community:boolean; creators: SocialCreator[]; chosen: SocialCreator; by:Sort; setBy:(sort:Sort)=>void}) {
   const [search, setSearch] = useState("");
-  const [by, setBy] = useState<"TikTok" | "YouTube" | "Mastodon" | "Bluesky" | Provider>("TikTok");
+
   const score = (c: SocialCreator) => by==="TikTok" ? null : by==="YouTube" ? c.youtube.videos[0]?.views ?? null : by === "Mastodon" ? uses(c) : by==="Bluesky" ? c.bluesky.authors : c.coverage[by].count;
   const source = (c: SocialCreator) => by==="TikTok" ? {status:"profile"} : by==="YouTube" ? c.youtube : by === "Mastodon" ? c.mastodon : by==="Bluesky" ? c.bluesky : c.coverage[by];
   const matches = creators.filter(c => (c.name + " " + c.symbol + " " + handles[c.symbol as keyof typeof handles]).toLowerCase().includes(search.toLowerCase().trim()))
@@ -138,7 +164,7 @@ function Selector({creators, chosen}: {creators: SocialCreator[]; chosen: Social
   return <aside className="panel feed-chooser">
     <label className="search"><Search size={16}/><input aria-label="Find a creator" type="search" value={search} placeholder="Find a creator" onChange={e => setSearch(e.target.value)}/></label>
     <div className="tabs primary-tabs">{(["TikTok","YouTube"] as const).map(p=><button key={p} aria-pressed={by===p} onClick={()=>setBy(p)}>{p}</button>)}</div>
-    <details className="other-sources"><summary>More sources</summary><div className="tabs">{(["dailymotion","peertube","lemmy","hackernews","Mastodon","Bluesky"] as const).map(p => <button key={p} aria-pressed={by === p} onClick={() => setBy(p)}>{p==="Mastodon"||p==="Bluesky"?p:names[p]}</button>)}</div></details>
+    {community&&<details className="other-sources"><summary>More sources</summary><div className="tabs">{(["dailymotion","peertube","lemmy","hackernews","Mastodon","Bluesky"] as const).map(p => <button key={p} aria-pressed={by === p} onClick={() => setBy(p)}>{p==="Mastodon"||p==="Bluesky"?p:names[p]}</button>)}</div></details>}
     <div className="source-line"><span>Creator</span><span>{by==="TikTok"?"Profile":by==="YouTube"?"Latest upload views":by === "Mastodon" ? "6D tag uses" : by==="Bluesky" ? "Authors · ≤24h" : "90D matches · sample"}</span></div>
     <div className="creator-list">
       {matches.map(c => <Link key={c.symbol} href={"/social?creator=" + c.symbol}
@@ -151,6 +177,7 @@ function Selector({creators, chosen}: {creators: SocialCreator[]; chosen: Social
 
 export default function Dashboard() {
   const { data, failed, retry } = useSocial();
+  const [by,setBy]=useState<Sort>("TikTok");
   const symbol = useSearchParams()?.get("creator")?.toUpperCase() || "MRBEAST";
   const c = data?.creators.find(row => row.symbol === symbol);
   return <>
@@ -163,19 +190,20 @@ export default function Dashboard() {
       !data ? <p role="status">Loading social feeds…</p> :
       !c ? <p>Creator not found. <Link className="accent" href="/social">Reset selection</Link></p> :
       <div className="research-grid">
-        <Selector creators={data.creators} chosen={c}/>
+        <Selector creators={data.creators} chosen={c} community={data.community!==false} by={by} setBy={setBy}/>
         <div className="feed-detail">
           <div className="selected-creator"><Avatar market={c} size={50}/>
             <div><h2>{c.name}</h2><span className="symbol">{c.symbol}</span></div>
             <Link href={"/markets/" + c.symbol}>Practice market <ArrowUpRight size={16}/></Link>
           </div>
+          {by==="YouTube"&&<Videos key={c.symbol} creator={c}/>}
           <Major key={"major"+c.symbol} creator={c}/>
-          <Videos key={c.symbol} creator={c}/>
-          <details className="secondary-data"><summary>Community mentions and search samples</summary>
+          {by!=="YouTube"&&<Videos key={c.symbol} creator={c}/>}
+          {data.community!==false&&<details className="secondary-data"><summary>Community mentions and search samples</summary>
           <CoveragePanel key={"mentions"+c.symbol} creator={c}/>
           <div className="feed-pair"><Tags creator={c}/><Sky creator={c}/></div>
           <Trend creator={c}/>
-          </details>
+          </details>}
         </div>
       </div>}
     <Inspector/>

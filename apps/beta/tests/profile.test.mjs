@@ -51,3 +51,13 @@ test('fixed destinations and pinned account checks',async()=>{
  assert.throws(()=>target('TikTok','abc','4?x=1'));
  assert.throws(()=>target('Other','abc'));
 });
+
+import {clipMoves} from "../lib/profile.ts";
+test('clip growth excludes unmatched counters and avoids negative play rates',()=>{
+ const a=parsePage(embed(video('12345',20),video('23145',10),video('44556',99)));
+ const b=parsePage(embed(video('34567',800),video('12345',12),video('23145',70)));
+ const {rows,added,missing}=clipMoves(a,b,"1.5");
+ assert.deepEqual(rows,[{id:'23145',change:60,rate:40},{id:'12345',change:-8,rate:null}]);
+ assert.equal(added,1);assert.equal(missing,1);
+ for(const t of ["","0","0.01","-1","1e2","9999"])assert.equal(clipMoves(a,b,t).rows[0].rate,null);
+});

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, Radio, Twitch, ExternalLink, Search } from "lucide-react";
 import { integer } from "@/lib/attention";
 import { Avatar } from "@/components/Visuals";
-import { eligible, horizon, makeCall, readCalls, resolveCall, validFeed,
+import { audienceMove, eligible, horizon, makeCall, readCalls, resolveCall, validFeed,
   type Streams, type Channel, type Call, type Reading } from "@/lib/calls";
 
 const key="heatwave.streamCalls.v1";
@@ -18,7 +18,7 @@ function Trail({points}:{points:Reading[]}) {
   if (points.length < 2) return <div className="trail-empty">First reading saved. The next check adds a trend point.</div>;
   const values=points.map(p=>p.viewers!);
   const high=Math.max(...values),low=Math.min(...values);
-  const x=(i:number)=>10+i*580/(points.length-1);
+  const x=(i:number)=>10+(points[i].at-points[0].at)*580/(points.at(-1)!.at-points[0].at);
   const y=(v:number)=>high===low ? 60 : 104-88*(v-low)/(high-low);
   const line=values.map((v,i)=>x(i)+","+y(v)).join(" ");
   return <div className="view-trail">
@@ -38,6 +38,7 @@ function Focus({c,now,calls,pick,disabled}:{c:Channel;now:number;calls:Call[];pi
   const p=c.history.at(-1);
   const live=current(c);
   const baseline=c.history[0];
+  const move=audienceMove(c,now);
   const change=p?.followers!=null && baseline?.followers!=null && p.at>baseline.at ? p.followers-baseline.followers:null;
   const active=calls.find(r=>r.account===c.account&&!r.result);
   const allowed=eligible(c,now)&&!disabled;
@@ -51,7 +52,8 @@ function Focus({c,now,calls,pick,disabled}:{c:Channel;now:number;calls:Call[];pi
       <div><h2>{c.name}</h2><a href={"https://www.twitch.tv/"+c.login} target="_blank" rel="noreferrer">@{c.login} <ExternalLink size={12}/></a></div>
       <span className={"data-state "+(live?"fresh":"")}>{c.status!=="fresh"?c.status:live?"Live":"Offline"}</span></div>
     <div className="audience-stats">
-      <div><small>{c.status==="stale"?"Last viewers":"Concurrent viewers"}</small><strong>{integer(p?.viewers??null)}</strong></div>
+      <div><small>{c.status==="stale"?"Last viewers":"Concurrent viewers"}</small><strong>{integer(p?.viewers??null)}</strong>
+        {move&&<small><b className={move.delta<0?"down":move.delta>0?"up":""}>{move.delta>0?"+":""}{integer(move.delta)}</b> in {Math.round(move.seconds/60)} min · from {integer(move.base)}</small>}</div>
       <div><small>Followers</small><strong>{integer(p?.followers??null)}</strong>
         {change!==null && p && <small><b className={change>0?"up":change<0?"down":"flat"}>{change>0?"+":""}{integer(change)}</b> over {Math.floor((p.at-baseline.at)/60)} min</small>}</div>
     </div>
@@ -78,7 +80,7 @@ export default function StreamsBoard() {
   const [selected,setSelected]=useState("");
   useEffect(()=>setSelected(""),[desired]);
   const [filter,setFilter]=useState("");
-  const [byFollowers,setByFollowers]=useState(false);
+  const [sort,setSort]=useState<"Viewers"|"Followers"|"15m change">("Viewers");
   const [failure,setFailure]=useState(false);
   const [reload,setReload]=useState(0);
   const [calls,setCalls]=useState<Call[]>([]);
@@ -125,7 +127,10 @@ export default function StreamsBoard() {
   const now=feed.asOf+Math.floor((tick-received)/1000);
   const rank=(c:Channel)=>current(c)?2:c.status==="fresh"?1:0;
   const byAudience=(a:Channel,b:Channel)=>(b.history.at(-1)?.followers??-1)-(a.history.at(-1)?.followers??-1);
-  const sorted=[...feed.channels].sort((a,b)=>byFollowers?
+  const moves=new Map(feed.channels.map(c=>[c.login,audienceMove(c,now)]));
+  const delta=(c:Channel)=>moves.get(c.login)?.delta;
+  const sorted=[...feed.channels].sort((a,b)=>sort==="15m change"?
+    (delta(b)??-Infinity)-(delta(a)??-Infinity)||rank(b)-rank(a)||byAudience(a,b):sort==="Followers"?
     Number(b.status==="fresh")-Number(a.status==="fresh")||byAudience(a,b):rank(b)-rank(a)||
     (b.history.at(-1)?.viewers??0)-(a.history.at(-1)?.viewers??0)||
     (b.history.at(-1)?.followers??0)-(a.history.at(-1)?.followers??0));
@@ -152,11 +157,13 @@ export default function StreamsBoard() {
         <div className="stream-name"><Radio className="accent" size={19}/><strong>{live.length} live</strong>
           <span className="hint">{sorted.filter(c=>c.status==="fresh").length} of {sorted.length} current</span></div>
         <label className="search"><Search size={16}/><input type="search" aria-label="Find a channel" value={filter} onChange={e=>setFilter(e.target.value)} placeholder="Find a channel"/></label>
-        <div className="tabs"><button aria-pressed={!byFollowers} onClick={()=>setByFollowers(false)}>Viewers</button>
-          <button aria-pressed={byFollowers} onClick={()=>setByFollowers(true)}>Followers</button></div>
+        <div className="tabs">{(["Viewers","Followers","15m change"] as const).map(s=>
+          <button key={s} aria-pressed={sort===s} onClick={()=>setSort(s)}>{s}</button>)}</div>
+        {sort==="15m change"&&<p className="movement-note hint">Net viewer change · {sorted.filter(c=>delta(c)!=null).length} qualify. A dash means insufficient matching readings.</p>}
         <div className="channel-list">{visible.map(c=><button type="button" key={c.login} aria-pressed={c.login===chosen.login} onClick={()=>setSelected(c.login)}>
           <Avatar market={{symbol:c.symbol||c.login,name:c.name}} size={29}/>{c.name}
-          <span className={current(c)?"up":"hint"}>{byFollowers&&c.status==="fresh"?integer(c.history.at(-1)?.followers??null):current(c)?integer(c.history.at(-1)!.viewers):c.status==="fresh"?"Offline":c.status}</span>
+          {sort==="15m change"?<span className={delta(c)==null?"hint":delta(c)!>0?"up":delta(c)!<0?"down":"hint"}>
+            {delta(c)!>0?"+":""}{integer(delta(c)??null)}</span>:<span className={current(c)?"up":"hint"}>{sort==="Followers"&&c.status==="fresh"?integer(c.history.at(-1)?.followers??null):current(c)?integer(c.history.at(-1)!.viewers):c.status==="fresh"?"Offline":c.status}</span>}
         </button>)}{!visible.length&&<p className="hint">No matching channel.</p>}</div>
       </aside>
       <div>
@@ -177,6 +184,7 @@ export default function StreamsBoard() {
         <Link href="/credits#coverage" className="see-all">Check feed coverage <ArrowUpRight size={14}/></Link>
         <details className="stream-rules"><summary>Sources and scoring</summary>
           <p>IVR reports the channel, followers and audience. DecAPI checks concurrent viewers. Both are third-party services and can share upstream data or lag. We accept a difference of up to 15% of the IVR count or 20 viewers, whichever is larger.</p>
+          <p>15m change ranks the net change in concurrent IVR viewers over roughly 15 minutes (±90 seconds). We require an uninterrupted stream, matching readings and the same direction from both sources. This measures concurrent audience size. It cannot count individual arrivals.</p>
           <p>We compare the displayed IVR count to the first sample at or after 15 minutes, allowing seven minutes for the next check. A tie earns no score. A stream change, missing history, disagreement or gap over eight minutes voids the call. Revisit within 24 hours to record the result. Practice balances are unaffected.</p>
         </details>
       </div>
