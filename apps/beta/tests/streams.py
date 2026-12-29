@@ -27,6 +27,8 @@ def check(origin):
         page.locator(".channel-list button").click()
         page.locator(".stream-focus .see-all").click()
         expect(page.locator(".selected-creator")).to_contain_text("Clavicular")
+        page.locator(".other-sources summary").click()
+        page.locator(".secondary-data>summary").click()
         for name in ("Lemmy","Hacker News","Dailymotion","PeerTube"):
             page.get_by_role("button",name=name,exact=True).click()
             expect(page.get_by_role("button",name=name,exact=True)).to_have_attribute("aria-pressed","true")

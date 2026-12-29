@@ -20,7 +20,7 @@ The old stack now starts separately with `docker compose -f compose.lab.yaml up 
 ## What a visitor can do
 
 - Search 45 channels on the [Twitch board](http://localhost:3000/streams), inspect follower counts and make higher or lower calls when both services agree. Keep the stream worker running and return within 24 hours for the result.
-- Compare public social signals for each creator and inspect a permitted X analytics CSV locally.
+- Open TikTok profiles on demand, inspect YouTube uploads where enabled and compare two authorized TikTok, Facebook or Instagram HTML snapshots locally. X analytics CSV files also stay in the browser. Community feeds and historical ranking studies are secondary panels. See [profile measurements](SOCIAL_DATA.md#major-platforms).
 - Browse [markets](http://localhost:3000/markets), search by creator or symbol, compare daily moves and save a watchlist in the browser.
 - Inspect 7, 30 or up to 90 days of views, navigate a chart with the arrow keys and inspect its underlying Wikimedia response.
 - Open and close 1× long or short positions using 10,000 virtual credits. The [portfolio](http://localhost:3000/portfolio) reconstructs balances and net results from browser-local fills. Each side costs 0.025% of the stake, rounded to the nearest 0.01 with a 0.01 minimum. A position cannot pay out less than zero.
@@ -91,7 +91,7 @@ npm run build
 npm start
 ```
 
-To run all four browser checks, target **only a disposable beta instance**. The second test submits an example.org address. Set `CHROMIUM_PATH` to use a specific browser binary.
+To run all five browser checks, target **only a disposable beta instance**. The second test submits an example.org address. Set `CHROMIUM_PATH` to use a specific browser binary.
 
 ```sh
 python -m pip install playwright
@@ -100,6 +100,7 @@ python apps/beta/tests/practice.py http://127.0.0.1:3000
 python apps/beta/tests/discovery.py http://127.0.0.1:3000
 python apps/beta/tests/social.py http://127.0.0.1:3000
 python apps/beta/tests/streams.py http://127.0.0.1:3000
+python apps/beta/tests/profiles.py http://127.0.0.1:3000
 ```
 
 The full legacy API suite requires `apps/api/requirements.txt` and the included CSV. Run `python -m pytest -q` from `apps/api` with those dependencies installed.

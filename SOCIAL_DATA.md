@@ -2,6 +2,34 @@
 
 Updated December 29, 2026. The [Twitch board](http://localhost:3000/streams) and [social dashboard](http://localhost:3000/social) work without developer registration or paid API calls in the default configuration. YouTube is optional. X imports stay local. No social count affects the practice ledger.
 
+## Major platforms
+
+The [dashboard](http://localhost:3000/social) leads with TikTok, YouTube and links to live Twitch audiences. Visitors choose when to load a third-party TikTok embed. Heatwave does not read the iframe. The [official profile metadata endpoint](https://developers.tiktok.com/docs/en/embed-creator-profiles) recognized all 20 handles on December 29 after one retry. This only checks profile availability. Review account ownership and handle changes before using any data for decisions.
+
+### Keyless proof of concept
+
+| Source | Tested December 29, 2026 | Coverage limits |
+| --- | --- | --- |
+| TikTok | MrBeast profile embed supplied 10 video play counts, 151.4M followers and 1.6B likes. Video 7720003025216998670 showed 16.9M plays in both the embed and the individual page. | Same upstream, rounded counters. A profile can include pinned videos. No estimate of total reach. |
+| Facebook | MrBeast’s public English Page metadata gave 60,957,939 followers and 13,904,287 talking about this. | Neither measures video views. Check [Meta automated collection restrictions](https://about.fb.com/news/2021/04/how-we-combat-scraping/). |
+| Instagram | MrBeast profile embed exposed 91,895,962 followers and 542 posts. | Direct profile redirected to login. No Reel plays established here. |
+| YouTube | The keyless Atom check returned 144 upload entries on 10 of 16 mapped channels. | Six checks failed. Two returned HTTP 503 on follow-up. Treat partial coverage separately from zero views. |
+| Pornhub | [Annual report coverage](https://manofmany.com/culture/dating/pornhub-year-in-review) published December 16. Six reported view counts next to global search ranks. | The original site refused direct access. View accumulation period is unclear. |
+| OnlyFans | [Ranking.bio](https://ranking.bio/en/guides/most-liked-onlyfans-creators) on October 20. Six highest like counts among 49,345 active accounts in its directory. | Independent sample. No platform-wide rank, verified view counts or revenue. |
+
+### Private tools
+
+From `apps/beta` with Node 24. TikTok, Facebook and Instagram page formats can change. Open authorized UTF-8 page source files on the dashboard or run the private command below. Use the original HTML response, not a screenshot or a full browser archive. It extracts allowlisted counters and identifiers without running HTML. The browser keeps imports in tab memory only. Two files must share platform, handle and numeric account ID. Check the dates yourself. Only exact matching TikTok video IDs produce changes. Clearing the panel discards both readings.
+
+```sh
+node scripts/collect.mjs --file /private/page.html
+node scripts/report.mjs /private/annual-report.html
+```
+
+For operators with explicit automated data collection permission from the platform, `node scripts/collect.mjs --authorized-fetch PLATFORM HANDLE ACCOUNT_ID [VIDEO_ID]` performs one unauthenticated GET. Use TikTok, Instagram or Facebook for PLATFORM and omit the @. VIDEO_ID is optional for TikTok only. Pin IDs from authorized snapshots. No redirect following, account cookies, alternate domains, challenge handling or scheduled scraping. A blocked, stale, malformed or mismatched response produces no observation. The private command prints JSON to stdout. It never updates the public service. The network mode was fixture tested. The file path was tested against actual HTML. Confirm usage and redistribution rights before launch.
+
+`node scripts/report.mjs` can fetch the public article and rebuild the six-row annual file. The parser checks the edition and row structure before replacement. Review the diff and rebuild the frontend. The OnlyFans sample is manually curated. No adult media, biographies, credentials or subscriber lists are ingested by the app. Older research sources remain under More sources and Community mentions.
+
 ## December 29 field checks
 
 | Feed | Current responses | Observed activity in the first sweep |

@@ -6,6 +6,8 @@ import { ArrowUpRight, ExternalLink, Radio, Search, UsersRound, Hash, TvMinimalP
 import { day, integer } from "@/lib/attention";
 import { names, type Provider, signalTitle, uses, useSocial, type SocialCreator } from "@/lib/social";
 import { Avatar } from "@/components/Visuals";
+import {Major,Inspector,Reports} from "./Major";
+import handles from "@/lib/handles.json";
 import { XImport } from "@/components/XImport";
 
 const stamp = (t: string | null) => t ? day(t) + " · " + t.slice(11,16) + " UTC" : "—";
@@ -127,20 +129,21 @@ function CoveragePanel({creator}:{creator:SocialCreator}){
 
 function Selector({creators, chosen}: {creators: SocialCreator[]; chosen: SocialCreator}) {
   const [search, setSearch] = useState("");
-  const [by, setBy] = useState<"Mastodon" | "Bluesky" | Provider>("dailymotion");
-  const score = (c: SocialCreator) => by === "Mastodon" ? uses(c) : by==="Bluesky" ? c.bluesky.authors : c.coverage[by].count;
-  const source = (c: SocialCreator) => by === "Mastodon" ? c.mastodon : by==="Bluesky" ? c.bluesky : c.coverage[by];
-  const matches = creators.filter(c => (c.name + " " + c.symbol).toLowerCase().includes(search.toLowerCase().trim()))
+  const [by, setBy] = useState<"TikTok" | "YouTube" | "Mastodon" | "Bluesky" | Provider>("TikTok");
+  const score = (c: SocialCreator) => by==="TikTok" ? null : by==="YouTube" ? c.youtube.videos[0]?.views ?? null : by === "Mastodon" ? uses(c) : by==="Bluesky" ? c.bluesky.authors : c.coverage[by].count;
+  const source = (c: SocialCreator) => by==="TikTok" ? {status:"profile"} : by==="YouTube" ? c.youtube : by === "Mastodon" ? c.mastodon : by==="Bluesky" ? c.bluesky : c.coverage[by];
+  const matches = creators.filter(c => (c.name + " " + c.symbol + " " + handles[c.symbol as keyof typeof handles]).toLowerCase().includes(search.toLowerCase().trim()))
     .sort((a,b) => Number(source(b).status === "fresh") - Number(source(a).status === "fresh") ||
       (score(b) ?? -1) - (score(a) ?? -1) || a.name.localeCompare(b.name));
   return <aside className="panel feed-chooser">
     <label className="search"><Search size={16}/><input aria-label="Find a creator" type="search" value={search} placeholder="Find a creator" onChange={e => setSearch(e.target.value)}/></label>
-    <div className="tabs">{(["dailymotion","peertube","lemmy","hackernews","Mastodon","Bluesky"] as const).map(p => <button key={p} aria-pressed={by === p} onClick={() => setBy(p)}>{p==="Mastodon"||p==="Bluesky"?p:names[p]}</button>)}</div>
-    <div className="source-line"><span>Creator</span><span>{by === "Mastodon" ? "6D tag uses" : by==="Bluesky" ? "Authors · ≤24h" : "90D matches · sample"}</span></div>
+    <div className="tabs primary-tabs">{(["TikTok","YouTube"] as const).map(p=><button key={p} aria-pressed={by===p} onClick={()=>setBy(p)}>{p}</button>)}</div>
+    <details className="other-sources"><summary>More sources</summary><div className="tabs">{(["dailymotion","peertube","lemmy","hackernews","Mastodon","Bluesky"] as const).map(p => <button key={p} aria-pressed={by === p} onClick={() => setBy(p)}>{p==="Mastodon"||p==="Bluesky"?p:names[p]}</button>)}</div></details>
+    <div className="source-line"><span>Creator</span><span>{by==="TikTok"?"Profile":by==="YouTube"?"Latest upload views":by === "Mastodon" ? "6D tag uses" : by==="Bluesky" ? "Authors · ≤24h" : "90D matches · sample"}</span></div>
     <div className="creator-list">
       {matches.map(c => <Link key={c.symbol} href={"/social?creator=" + c.symbol}
         aria-current={chosen.symbol === c.symbol ? "page" : undefined} scroll={false}>
-        <Avatar market={c} size={28}/>{c.name}<strong>{source(c).status === "stale" ? "Stale" : integer(score(c))}</strong></Link>)}
+        <Avatar market={c} size={28}/>{c.name}<strong>{by==="TikTok"?"↗":source(c).status === "stale" ? "Stale" : integer(score(c))}</strong></Link>)}
       {!matches.length && <p>No matching creator.</p>}
     </div>
   </aside>;
@@ -153,8 +156,8 @@ export default function Dashboard() {
   return <>
     <div className="social-head">
       <div><div className="eyebrow"><Radio size={17}/> Creator research</div><h1>Social feeds</h1>
-        <p>Compare public mentions, hashtag activity and video views. Check the coverage behind each count.</p></div>
-      <div className="source-links"><Link href="/credits#coverage">Feed coverage</Link><Link href="/guide#social">How we measure <ArrowUpRight size={16}/></Link></div>
+        <p>Explore TikTok and YouTube profiles, follow live Twitch audiences and compare saved social metrics.</p></div>
+      <div className="source-links"><a href="#profiles">Compare files</a><Link href="/credits#coverage">Feed coverage</Link><Link href="/guide#social">How we measure <ArrowUpRight size={16}/></Link></div>
     </div>
     {failed ? <div className="warning" role="alert">Social feeds unavailable. <button onClick={retry}>Retry</button></div> :
       !data ? <p role="status">Loading social feeds…</p> :
@@ -166,16 +169,21 @@ export default function Dashboard() {
             <div><h2>{c.name}</h2><span className="symbol">{c.symbol}</span></div>
             <Link href={"/markets/" + c.symbol}>Practice market <ArrowUpRight size={16}/></Link>
           </div>
+          <Major key={"major"+c.symbol} creator={c}/>
+          <Videos key={c.symbol} creator={c}/>
+          <details className="secondary-data"><summary>Community mentions and search samples</summary>
           <CoveragePanel key={"mentions"+c.symbol} creator={c}/>
           <div className="feed-pair"><Tags creator={c}/><Sky creator={c}/></div>
           <Trend creator={c}/>
-          <Videos key={c.symbol} creator={c}/>
+          </details>
         </div>
       </div>}
+    <Inspector/>
     <section className="panel feed-box x-data" id="x">
       <div className="feed-head"><h2>X post analytics</h2><span className="symbol">Private import</span></div>
       <p>Automatic X view counts require paid API access. Inspect an authorized export here. Imported posts stay separate from creator signals.</p>
       <XImport/>
     </section>
+    <Reports/>
   </>;
 }
