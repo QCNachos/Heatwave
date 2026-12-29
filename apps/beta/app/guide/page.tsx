@@ -5,9 +5,12 @@ export const metadata = {title:"How it works"};
 export default function Guide() {
   return <main className="article">
     <span className="eyebrow">Heatwave guide</span>
-    <h1>How creator markets work</h1>
-    <p>Each market tracks daily views of one creator’s English Wikipedia article. A spike can follow a video, a controversy or a news story. Views tell you how much attention the article received. They can’t tell you whether people liked what they saw.</p>
-    <h2>Make your first call</h2>
+    <h1>How Heatwave works</h1>
+    <p>Start with the <Link href="/creator-index">Creator Index</Link>. Divide the current Twitch audience by the count 15 minutes ago and multiply by 100. A reading of 110 means the audience grew by 10%. The calculator lets you check both single and multi-platform examples.</p>
+    <p>Explore <Link href="/streams">live audiences</Link> to predict the next 15 minutes. Use <Link href="/social?platform=youtube">YouTube history</Link> to inspect individual video counters separately.</p>
+    <h2>Separate article simulator</h2>
+    <p>In the original practice area, each market tracks daily views of one creator’s English Wikipedia article. A spike can follow a video, a controversy or a news story. Views tell you how much attention the article received. They can’t tell you whether people liked what they saw.</p>
+    <h2>Practice with article views</h2>
     <p>Open <Link href="/markets">Markets</Link> and choose a creator. Take a <strong>long</strong> position if you expect more daily views, or a <strong>short</strong> if you expect fewer. Your practice account starts with 10,000 credits. Credits have no cash value.</p>
     <p>In <Link href="/portfolio">Portfolio</Link>, close a position whenever a count is available. Daily observations can take a day or two to arrive. If you’d like to see a result immediately, <Link href="/replay">replay past moves</Link> without using credits.</p>
     <h2>What a trade earns</h2>
@@ -32,6 +35,6 @@ export default function Guide() {
     <h2>Where your information lives</h2>
     <p>Your practice positions and watchlist stay in this browser. Clearing site data removes them. Resetting the portfolio erases practice trades only. The optional waitlist stores your email address, opt-in time and consent version on our server for a future invitation.</p>
     <p>Heatwave is an independent simulator. Featuring a creator doesn’t imply endorsement. See <Link href="/credits">data and photo credits</Link>.</p>
-    <Link className="action" href="/markets">Explore markets <ArrowRight size={17}/></Link>
+    <Link className="action" href="/creator-index">Explore the index <ArrowRight size={17}/></Link>
   </main>;
 }

@@ -46,5 +46,6 @@ def coverage():
                               lambda r:r["count"],"with matches · 90d sample"))
     if not social["community"]:
         items = items[:2]
-    items.append(_summary("Wikipedia",attention_feed()["markets"],lambda r:r["views"],"with views · daily"))
+    else:
+        items.append(_summary("Wikipedia",attention_feed()["markets"],lambda r:r["views"],"with views · daily"))
     return dict(sources=items,asOf=now.isoformat(timespec="seconds")),200,{"Cache-Control":"public, max-age=30"}

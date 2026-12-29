@@ -20,6 +20,6 @@ with sync_playwright() as pw:
         page.set_viewport_size({"width":w,"height":860})
         assert page.evaluate("document.documentElement.scrollWidth<=window.innerWidth"),w
     page.goto("/credits#coverage")
-    expect(page.locator(".coverage-table a")).to_have_count(3)
+    expect(page.locator(".coverage-table a")).to_have_count(2)
     browser.close()
     print("Pilot routing, real YouTube uploads, layout and coverage passed.",len(current),"current channels.")

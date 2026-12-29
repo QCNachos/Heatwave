@@ -2,6 +2,14 @@
 
 Updated December 29, 2026. The [Twitch board](http://localhost:3000/streams) and [social dashboard](http://localhost:3000/social) work without developer registration or paid API calls in the default configuration. YouTube is optional. X imports stay local. No social count affects the practice ledger.
 
+## Creator Index v1
+
+Each eligible broadcast starts at 100 on a rolling basis. Take the latest confirmed IVR audience, divide by the IVR count closest to 15 minutes earlier and multiply by 100. Display two decimals. Use the timestamps in the expanded row because collection intervals vary. A zero starting count is undefined. Small baselines can magnify changes. The comparison window and data checks are shared with Twitch movement below. The index looks backward. Higher or lower calls look forward and still use the recorded viewer counts.
+
+The browser calculator can average two or more platform scores for one creator using the same start and end time. Keep the source mix fixed. Require every selected starting count to be positive and every end count to be present. Round only the final average. Never add concurrent viewers to plays. Cumulative counters tend to rise and are sensitive to upload age. A mixed example is an educational comparison, unsuitable for settlement.
+
+No YouTube API or feed counter enters an automatic score. Review [YouTube developer policies](https://developers.google.com/youtube/terms/developer-policies) on derived metrics before any expansion. The public score uses Twitch alone, regardless of the calculator selection. Social screens do not fetch article market data. The keyless Compose pilot skips the legacy article collector and lists Twitch and YouTube on the coverage page. The full stack retains legacy practice and existing positions.
+
 ## Major platforms
 
 The [dashboard](http://localhost:3000/social) leads with TikTok, YouTube and links to live Twitch audiences. Visitors choose when to load a third-party TikTok embed. Heatwave does not read the iframe. The [official profile metadata endpoint](https://developers.tiktok.com/docs/en/embed-creator-profiles) recognized all 20 handles on December 29 after one retry. This only checks profile availability. Review account ownership and handle changes before using any data for decisions.

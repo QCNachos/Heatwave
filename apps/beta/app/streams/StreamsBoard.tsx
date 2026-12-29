@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, Radio, Twitch, ExternalLink, Search } from "lucide-react";
+import {formatLevel,quote} from "@/lib/creatorIndex";
 import { integer } from "@/lib/attention";
 import { Avatar } from "@/components/Visuals";
 import { audienceMove, eligible, horizon, makeCall, readCalls, resolveCall, validFeed,
@@ -38,7 +39,7 @@ function Focus({c,now,calls,pick,disabled}:{c:Channel;now:number;calls:Call[];pi
   const p=c.history.at(-1);
   const live=current(c);
   const baseline=c.history[0];
-  const move=audienceMove(c,now);
+  const {change:move,score}=quote(c,now);
   const change=p?.followers!=null && baseline?.followers!=null && p.at>baseline.at ? p.followers-baseline.followers:null;
   const active=calls.find(r=>r.account===c.account&&!r.result);
   const allowed=eligible(c,now)&&!disabled;
@@ -57,6 +58,7 @@ function Focus({c,now,calls,pick,disabled}:{c:Channel;now:number;calls:Call[];pi
       <div><small>Followers</small><strong>{integer(p?.followers??null)}</strong>
         {change!==null && p && <small><b className={change>0?"up":change<0?"down":"flat"}>{change>0?"+":""}{integer(change)}</b> over {Math.floor((p.at-baseline.at)/60)} min</small>}</div>
     </div>
+    {score!==null&&<Link className="see-all" href={"/creator-index#channel-"+c.login}>Creator Index · {formatLevel(score)} · Check the math ↗</Link>}
     {live ? <Trail points={points}/> : <div className="trail-empty">{c.status==="fresh"?"This channel is offline. Pick a live channel to make a call.":"Waiting for a current reading. Calls are paused."}</div>}
     {p && <div className="source-stamp"><span>IVR · {clock(p.at)} UTC</span>
       {p.session && <span>DecAPI · {integer(p.secondary)} viewers</span>}<span>{checks[p.check]}</span></div>}

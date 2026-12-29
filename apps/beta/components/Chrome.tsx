@@ -69,7 +69,7 @@ function Waitlist({close}: {close: () => void}) {
   </dialog>;
 }
 
-const links = [["/markets", "Markets"], ["/social", "Social feeds"], ["/streams", "Live audiences"], ["/replay", "Replay"], ["/portfolio", "Portfolio"]];
+const links = [["/creator-index", "Creator Index"], ["/social", "Social feeds"], ["/streams", "Live audiences"], ["/guide", "Guide"]];
 export function Chrome({children}: {children: ReactNode}) {
   const pathname = usePathname();
   const { error, retry } = useAttention();
@@ -95,7 +95,9 @@ export function Chrome({children}: {children: ReactNode}) {
     <footer><div className="beta-container footer-row">
       <Brand/>
       <span>Practice only. No real money or wallet.</span>
-      <Link href="/guide">Methodology</Link>
+      <Link href="/markets">Article practice</Link>
+      <Link href="/portfolio">Portfolio</Link>
+      <Link href="/replay">Replay</Link>
       <Link href="/credits">Sources & credits</Link>
       <button onClick={open}>Join waitlist ↗</button>
     </div></footer>

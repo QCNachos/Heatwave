@@ -177,7 +177,8 @@ function Selector({creators, chosen, by, setBy, community}: {community:boolean; 
 
 export default function Dashboard() {
   const { data, failed, retry } = useSocial();
-  const [by,setBy]=useState<Sort>("TikTok");
+  const platform=useSearchParams()?.get("platform");
+  const [by,setBy]=useState<Sort>(platform==="youtube"?"YouTube":"TikTok");
   const symbol = useSearchParams()?.get("creator")?.toUpperCase() || "MRBEAST";
   const c = data?.creators.find(row => row.symbol === symbol);
   return <>
@@ -194,7 +195,7 @@ export default function Dashboard() {
         <div className="feed-detail">
           <div className="selected-creator"><Avatar market={c} size={50}/>
             <div><h2>{c.name}</h2><span className="symbol">{c.symbol}</span></div>
-            <Link href={"/markets/" + c.symbol}>Practice market <ArrowUpRight size={16}/></Link>
+            {data.community!==false&&<Link href={"/markets/" + c.symbol}>Article practice market <ArrowUpRight size={16}/></Link>}
           </div>
           {by==="YouTube"&&<Videos key={c.symbol} creator={c}/>}
           <Major key={"major"+c.symbol} creator={c}/>

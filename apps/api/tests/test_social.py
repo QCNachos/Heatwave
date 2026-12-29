@@ -171,4 +171,4 @@ def test_mainstream_pilot_excludes_unused_collectors(monkeypatch):
     assert read("youtube")["status"]=="fresh"
     client=beta.create_app().test_client()
     assert client.get("/social-ready").json["required"]=={"youtube":1}
-    assert [v["name"] for v in client.get("/api/coverage").json["sources"]]==["Twitch","YouTube","Wikipedia"]
+    assert [v["name"] for v in client.get("/api/coverage").json["sources"]]==["Twitch","YouTube"]

@@ -1,4 +1,5 @@
 "use client";
+import {usePathname} from "next/navigation";
 import { createContext, createElement, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type Point = { date: string; views: number };
@@ -26,6 +27,8 @@ export function useAttention() {
 }
 
 export function AttentionProvider({children}: {children: ReactNode}) {
+  const path=usePathname();
+  const legacy=!!path&&/^\/(markets|portfolio|replay)(\/|$)/.test(path);
   const [feed, setFeed] = useState<Feed>({ markets: [], updatedAt: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -33,6 +36,7 @@ export function AttentionProvider({children}: {children: ReactNode}) {
   const retry = useCallback(() => setRequest(n => n + 1), []);
 
   useEffect(() => {
+    if(!legacy)return;
     const controller = new AbortController();
     const reload = () => { if (document.visibilityState === "visible") retry(); };
     const timer = window.setInterval(reload, 180_000);
@@ -68,8 +72,8 @@ export function AttentionProvider({children}: {children: ReactNode}) {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", reload);
     };
-  }, [request, retry]);
-  return createElement(Context.Provider, { value: { ...feed, loading, error, retry } }, children);
+  }, [request, retry, legacy]);
+  return createElement(Context.Provider, { value: { ...feed, loading, error:legacy?error:null, retry } }, children);
 }
 
 export const integer = (v: number | null) => v == null ? "—" : v.toLocaleString("en-US");

@@ -1,16 +1,20 @@
 # Heatwave
 
-Heatwave lets visitors predict how a Twitch audience will change in 15 minutes and practice long and short positions on daily creator attention. No login, wallet, payments or API keys are required for the default beta. Twitch calls use public viewer readings. Daily practice prices still use English Wikipedia pageviews. Explore [social activity](http://localhost:3000/social), check [source coverage](http://localhost:3000/credits#coverage) and read the [collection guide](SOCIAL_DATA.md). The [Solana and CSV development lab](LAB.md) runs separately.
+The [Creator Index](http://localhost:3000/creator-index) compares current Twitch viewers with the same live broadcast roughly 15 minutes earlier. **End ÷ start × 100**. A rise from 10,000 to 12,000 gives 120. Open a live row to audit the arithmetic. The [video panel](http://localhost:3000/social?platform=youtube) displays YouTube counters separately.
+
+The private calculator takes the equal-weight average of the selected platform scores. It accepts manually entered numbers for Twitch, YouTube, Instagram, TikTok and Facebook. Neither an example nor missing data can set a public reading. [Measurement notes](SOCIAL_DATA.md) cover permissions and limitations. No login, API keys, wallet or payments are needed for the social pilot.
+
+The original article practice ledger, replay and watchlist remain separate from the social index. The [Solana and CSV development lab](LAB.md) also runs separately.
 
 ## Run the keyless pilot
 
-Use this on a fresh private installation where YouTube syndication is permitted. The pilot starts Twitch audience tracking and hourly YouTube checks, keeps Wikipedia practice markets and leaves community search, Mastodon and the continuous Bluesky connection off. No social API keys are required. A separate Compose project isolates its database. Stop the full beta first if it already owns port 3000.
+Use this on a fresh private installation where YouTube syndication is permitted. The pilot starts Twitch audience tracking and hourly YouTube checks, and omits the Wikipedia worker, community search, Mastodon and the continuous Bluesky connection. No social API keys are required. A separate Compose project isolates its database. Stop the full beta first if it already owns port 3000.
 
 ```sh
 docker compose -p heatwave-pilot -f docker-compose.yml -f compose.pilot.yaml up -d --build
 ```
 
-Open [social feeds](http://localhost:3000/social) and choose YouTube, or open [Twitch](http://localhost:3000/streams) and choose 15m change. Check [coverage](http://localhost:3000/credits#coverage). A first reading establishes a baseline. Twitch movement normally needs four consecutive observations and YouTube history needs two hourly checks. No demo readings fill gaps.
+Start with the [index and calculator](http://localhost:3000/creator-index). Open [social feeds](http://localhost:3000/social) and choose YouTube, or open [Twitch](http://localhost:3000/streams) and choose 15m change. Check [coverage](http://localhost:3000/credits#coverage). A first reading establishes a baseline. Twitch movement normally needs four consecutive observations and YouTube history needs two hourly checks. No demo readings fill gaps.
 
 ```sh
 docker compose -p heatwave-pilot -f docker-compose.yml -f compose.pilot.yaml down
@@ -35,7 +39,7 @@ The old stack now starts separately with `docker compose -f compose.lab.yaml up 
 
 - Search 45 channels on the [Twitch board](http://localhost:3000/streams), inspect follower counts and make higher or lower calls when both services agree. Keep the stream worker running and return within 24 hours for the result.
 - Open TikTok profiles on demand, inspect YouTube uploads where enabled and compare two authorized TikTok, Facebook or Instagram HTML snapshots locally. X analytics CSV files also stay in the browser. Community feeds and historical ranking studies are secondary panels. See [profile measurements](SOCIAL_DATA.md#major-platforms).
-- Browse [markets](http://localhost:3000/markets), search by creator or symbol, compare daily moves and save a watchlist in the browser.
+- In the full beta, browse [article markets](http://localhost:3000/markets), search by creator or symbol, compare daily moves and save a watchlist in the browser.
 - Inspect 7, 30 or up to 90 days of views, navigate a chart with the arrow keys and inspect its underlying Wikimedia response.
 - Open and close 1× long or short positions using 10,000 virtual credits. The [portfolio](http://localhost:3000/portfolio) reconstructs balances and net results from browser-local fills. Each side costs 0.025% of the stake, rounded to the nearest 0.01 with a 0.01 minimum. A position cannot pay out less than zero.
 - Try [five historical calls](http://localhost:3000/replay) with the creator and following day's movement hidden. Flat outcomes are excluded. Calls do not affect balances.
@@ -105,7 +109,7 @@ npm run build
 npm start
 ```
 
-To run all six full-stack browser checks, target **only a disposable beta instance**. The second test submits an example.org address. Set `CHROMIUM_PATH` to use a specific browser binary.
+To run all seven full-stack browser checks, target **only a disposable beta instance**. The second test submits an example.org address. Set `CHROMIUM_PATH` to use a specific browser binary.
 
 ```sh
 python -m pip install playwright
@@ -116,6 +120,7 @@ python apps/beta/tests/social.py http://127.0.0.1:3000
 python apps/beta/tests/streams.py http://127.0.0.1:3000
 python apps/beta/tests/profiles.py http://127.0.0.1:3000
 python apps/beta/tests/momentum.py http://127.0.0.1:3000
+python apps/beta/tests/creator_index.py http://127.0.0.1:3000
 # Separately, against the refreshed pilot configuration only
 python apps/beta/tests/pilot.py http://127.0.0.1:3000
 ```

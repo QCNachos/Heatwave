@@ -9,5 +9,7 @@ services:
       HEATWAVE_YOUTUBE_MODE: atom
       HEATWAVE_COMMUNITY: "off"
       YOUTUBE_API_KEY: ""
+  worker:
+    profiles: ["articles"]
   sky-worker:
     profiles: ["community"]

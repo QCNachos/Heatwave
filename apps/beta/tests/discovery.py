@@ -15,15 +15,16 @@ def check(base_url: str) -> None:
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto("/")
-        expect(page.get_by_role("slider")).to_be_visible()
-        page.get_by_role("button", name="Next creator").click()
-        expect(page.get_by_role("heading", name="Kai Cenat")).to_be_visible()
+        expect(page.get_by_role("link",name="Check the math")).to_be_visible()
+        page.get_by_role("link",name="Article practice",exact=True).click()
+        page.locator('a.market-link[href="/markets/KAI"]').click()
+        expect(page.get_by_role("heading",name="Kai Cenat")).to_be_visible()
         page.get_by_role("button", name="7D").click()
         plot = page.get_by_role("slider")
         expect(plot).to_have_attribute("aria-valuemax", "6")
         plot.press("ArrowLeft")
         expect(plot).to_have_attribute("aria-valuenow", "5")
-        page.get_by_role("link", name="View market", exact=True).click()
+
         expect(page.get_by_role("heading", name="Kai Cenat")).to_be_visible()
         page.get_by_role("button", name="Save Kai Cenat to watchlist").click()
         page.get_by_role("link", name="All markets").click()
@@ -50,7 +51,7 @@ def check(base_url: str) -> None:
         dialog.get_by_role("button", name="Join waitlist").click()
         expect(dialog.get_by_text("You’re on the list.")).to_be_visible()
         dialog.get_by_role("button", name="Close").click()
-        page.get_by_role("button", name="Menu").click()
+
         page.get_by_role("link", name="Replay", exact=True).click()
         for i in range(5):
             expect(page.get_by_text("Hidden creator")).to_be_visible()
@@ -61,7 +62,7 @@ def check(base_url: str) -> None:
         expect(page.locator('main a[href^="/markets/"]')).to_have_count(5)
         page.get_by_role("button", name="Play again").click()
         expect(page.get_by_text("Round 1 / 5")).to_be_visible()
-        for url in ("/", "/markets", "/replay", "/portfolio", "/markets/ADDISON", "/guide", "/credits"):
+        for url in ("/", "/creator-index", "/markets", "/replay", "/portfolio", "/markets/ADDISON", "/guide", "/credits"):
             page.goto(url, wait_until="networkidle")
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), url
             assert page.evaluate("Array.from(document.images).every(img => img.naturalWidth > 0)"), url

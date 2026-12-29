@@ -100,7 +100,7 @@ export function Board({home = false}: {home?: boolean}) {
   }
   return <section className="board" aria-label="Creator rankings">
     <div className="board-title">
-      {home ? <h2>Creator markets</h2> : <h1>Creator markets</h1>}
+      {home ? <h2>Creator markets</h2> : <h1>Article practice</h1>}
       {home && <Link className="see-all" href="/markets">View all markets <ArrowRight size={16}/></Link>}
       {!home && <label className="search"><Search size={18}/><input type="search" placeholder="Search creators or symbols" aria-label="Search markets" value={query} onChange={e => search(e.target.value)}/></label>}
     </div>

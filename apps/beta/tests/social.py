@@ -34,7 +34,7 @@ def check(origin):
         page.locator(".secondary-data>summary").click()
         page.locator(".trend summary").click()
         expect(page.locator(".signal-lines div")).to_have_count(2)
-        page.get_by_role("link", name="Practice market").click()
+        page.get_by_role("link", name="Article practice market").click()
         expect(page.locator(".social-brief")).to_contain_text("Social feeds")
         page.locator(".social-brief a").click()
         expect(page.locator(".selected-creator")).to_contain_text("Sophie Rain")
