@@ -157,7 +157,7 @@ export PRIVY_APP_SECRET=<privy_secret>
 export ONCHAIN_PUBLISHER_ENABLED=true
 ```
 
-- [ ] `docker compose up --build`
+- [ ] `docker compose -f compose.lab.yaml up --build`
 - [ ] Open http://localhost:3000 → Sign in → `/markets/RAIN` → open/close perp
 
 **Without Docker:**

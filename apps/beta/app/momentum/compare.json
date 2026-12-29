@@ -1,0 +1,776 @@
+[
+  {
+    "source": "YouTube",
+    "hold": 1,
+    "floor": 0,
+    "trim": 0,
+    "runs": 25,
+    "pairs": 216,
+    "models": [
+      {
+        "key": "base",
+        "long": 56,
+        "short": 86,
+        "positiveRuns": 15,
+        "equalShortBps": -531,
+        "equalLongBps": 521,
+        "worstShortBps": -40015,
+        "longBps": -336,
+        "shortBps": 326
+      },
+      {
+        "key": "v2",
+        "long": 58,
+        "short": 83,
+        "positiveRuns": 14,
+        "equalShortBps": -1016,
+        "equalLongBps": 1005,
+        "worstShortBps": -80025,
+        "longBps": -247,
+        "shortBps": 237
+      },
+      {
+        "key": "net",
+        "long": 50,
+        "short": 122,
+        "positiveRuns": 13,
+        "equalShortBps": -1331,
+        "equalLongBps": 1320,
+        "worstShortBps": -70022,
+        "longBps": -314,
+        "shortBps": 304
+      }
+    ]
+  },
+  {
+    "source": "YouTube",
+    "hold": 1,
+    "floor": 10,
+    "trim": 0,
+    "runs": 3,
+    "pairs": 40,
+    "models": [
+      {
+        "key": "base",
+        "long": 16,
+        "short": 24,
+        "positiveRuns": 2,
+        "equalShortBps": 55,
+        "equalLongBps": -65,
+        "worstShortBps": -7369,
+        "longBps": -334,
+        "shortBps": 324
+      },
+      {
+        "key": "v2",
+        "long": 16,
+        "short": 24,
+        "positiveRuns": 2,
+        "equalShortBps": -33,
+        "equalLongBps": 23,
+        "worstShortBps": -8594,
+        "longBps": -242,
+        "shortBps": 232
+      },
+      {
+        "key": "net",
+        "long": 14,
+        "short": 26,
+        "positiveRuns": 2,
+        "equalShortBps": -129,
+        "equalLongBps": 119,
+        "worstShortBps": -12151,
+        "longBps": -311,
+        "shortBps": 301
+      }
+    ]
+  },
+  {
+    "source": "YouTube",
+    "hold": 1,
+    "floor": 0,
+    "trim": 1,
+    "runs": 22,
+    "pairs": 180,
+    "models": [
+      {
+        "key": "base",
+        "long": 41,
+        "short": 74,
+        "positiveRuns": 16,
+        "equalShortBps": 243,
+        "equalLongBps": -253,
+        "worstShortBps": -35014,
+        "longBps": -280,
+        "shortBps": 270
+      },
+      {
+        "key": "v2",
+        "long": 42,
+        "short": 71,
+        "positiveRuns": 17,
+        "equalShortBps": -58,
+        "equalLongBps": 48,
+        "worstShortBps": -80025,
+        "longBps": -260,
+        "shortBps": 250
+      },
+      {
+        "key": "net",
+        "long": 37,
+        "short": 105,
+        "positiveRuns": 15,
+        "equalShortBps": -240,
+        "equalLongBps": 230,
+        "worstShortBps": -70022,
+        "longBps": -282,
+        "shortBps": 272
+      }
+    ]
+  },
+  {
+    "source": "YouTube",
+    "hold": 6,
+    "floor": 0,
+    "trim": 0,
+    "runs": 16,
+    "pairs": 30,
+    "models": [
+      {
+        "key": "base",
+        "long": 10,
+        "short": 18,
+        "positiveRuns": 10,
+        "equalShortBps": -1387,
+        "equalLongBps": 1376,
+        "worstShortBps": -40015,
+        "longBps": -1653,
+        "shortBps": 1644
+      },
+      {
+        "key": "v2",
+        "long": 10,
+        "short": 19,
+        "positiveRuns": 11,
+        "equalShortBps": -3081,
+        "equalLongBps": 3069,
+        "worstShortBps": -87527,
+        "longBps": -1220,
+        "shortBps": 1211
+      },
+      {
+        "key": "net",
+        "long": 10,
+        "short": 17,
+        "positiveRuns": 10,
+        "equalShortBps": -4403,
+        "equalLongBps": 4391,
+        "worstShortBps": -52518,
+        "longBps": -1581,
+        "shortBps": 1572
+      }
+    ]
+  },
+  {
+    "source": "YouTube",
+    "hold": 6,
+    "floor": 10,
+    "trim": 0,
+    "runs": 2,
+    "pairs": 6,
+    "models": [
+      {
+        "key": "base",
+        "long": 3,
+        "short": 3,
+        "positiveRuns": 1,
+        "equalShortBps": -1226,
+        "equalLongBps": 1216,
+        "worstShortBps": -12268,
+        "longBps": -1611,
+        "shortBps": 1602
+      },
+      {
+        "key": "v2",
+        "long": 3,
+        "short": 3,
+        "positiveRuns": 1,
+        "equalShortBps": -1430,
+        "equalLongBps": 1420,
+        "worstShortBps": -10555,
+        "longBps": -1161,
+        "shortBps": 1152
+      },
+      {
+        "key": "net",
+        "long": 3,
+        "short": 3,
+        "positiveRuns": 1,
+        "equalShortBps": -1664,
+        "equalLongBps": 1653,
+        "worstShortBps": -13159,
+        "longBps": -1527,
+        "shortBps": 1518
+      }
+    ]
+  },
+  {
+    "source": "YouTube",
+    "hold": 6,
+    "floor": 0,
+    "trim": 1,
+    "runs": 12,
+    "pairs": 24,
+    "models": [
+      {
+        "key": "base",
+        "long": 8,
+        "short": 14,
+        "positiveRuns": 8,
+        "equalShortBps": -4253,
+        "equalLongBps": 4241,
+        "worstShortBps": -90027,
+        "longBps": -1196,
+        "shortBps": 1187
+      },
+      {
+        "key": "v2",
+        "long": 8,
+        "short": 14,
+        "positiveRuns": 9,
+        "equalShortBps": -7739,
+        "equalLongBps": 7725,
+        "worstShortBps": -185051,
+        "longBps": -1305,
+        "shortBps": 1295
+      },
+      {
+        "key": "net",
+        "long": 8,
+        "short": 14,
+        "positiveRuns": 8,
+        "equalShortBps": -5901,
+        "equalLongBps": 5888,
+        "worstShortBps": -90027,
+        "longBps": -1203,
+        "shortBps": 1194
+      }
+    ]
+  },
+  {
+    "source": "Twitch",
+    "hold": 1,
+    "floor": 0,
+    "trim": 0,
+    "runs": 4683,
+    "pairs": 9168,
+    "models": [
+      {
+        "key": "base",
+        "long": 3027,
+        "short": 4563,
+        "positiveRuns": 2539,
+        "equalShortBps": 151,
+        "equalLongBps": -161,
+        "worstShortBps": -60020,
+        "longBps": -406,
+        "shortBps": 396
+      },
+      {
+        "key": "v2",
+        "long": 3271,
+        "short": 4596,
+        "positiveRuns": 2514,
+        "equalShortBps": -81,
+        "equalLongBps": 71,
+        "worstShortBps": -98601,
+        "longBps": -372,
+        "shortBps": 363
+      },
+      {
+        "key": "net",
+        "long": 2663,
+        "short": 5350,
+        "positiveRuns": 2841,
+        "equalShortBps": -302,
+        "equalLongBps": 292,
+        "worstShortBps": -120035,
+        "longBps": -389,
+        "shortBps": 380
+      }
+    ]
+  },
+  {
+    "source": "Twitch",
+    "hold": 1,
+    "floor": 10,
+    "trim": 0,
+    "runs": 1115,
+    "pairs": 2177,
+    "models": [
+      {
+        "key": "base",
+        "long": 770,
+        "short": 1327,
+        "positiveRuns": 732,
+        "equalShortBps": 456,
+        "equalLongBps": -466,
+        "worstShortBps": -12113,
+        "longBps": -442,
+        "shortBps": 432
+      },
+      {
+        "key": "v2",
+        "long": 764,
+        "short": 1339,
+        "positiveRuns": 741,
+        "equalShortBps": 488,
+        "equalLongBps": -497,
+        "worstShortBps": -20677,
+        "longBps": -479,
+        "shortBps": 469
+      },
+      {
+        "key": "net",
+        "long": 620,
+        "short": 1498,
+        "positiveRuns": 808,
+        "equalShortBps": 502,
+        "equalLongBps": -512,
+        "worstShortBps": -24222,
+        "longBps": -496,
+        "shortBps": 486
+      }
+    ]
+  },
+  {
+    "source": "Twitch",
+    "hold": 1,
+    "floor": 0,
+    "trim": 1,
+    "runs": 1176,
+    "pairs": 2296,
+    "models": [
+      {
+        "key": "base",
+        "long": 875,
+        "short": 1069,
+        "positiveRuns": 586,
+        "equalShortBps": -78,
+        "equalLongBps": 68,
+        "worstShortBps": -40015,
+        "longBps": -177,
+        "shortBps": 167
+      },
+      {
+        "key": "v2",
+        "long": 921,
+        "short": 1103,
+        "positiveRuns": 583,
+        "equalShortBps": -269,
+        "equalLongBps": 259,
+        "worstShortBps": -50017,
+        "longBps": -175,
+        "shortBps": 165
+      },
+      {
+        "key": "net",
+        "long": 753,
+        "short": 1300,
+        "positiveRuns": 660,
+        "equalShortBps": -443,
+        "equalLongBps": 433,
+        "worstShortBps": -80025,
+        "longBps": -179,
+        "shortBps": 169
+      }
+    ]
+  },
+  {
+    "source": "Twitch",
+    "hold": 6,
+    "floor": 0,
+    "trim": 0,
+    "runs": 145,
+    "pairs": 147,
+    "models": [
+      {
+        "key": "base",
+        "long": 68,
+        "short": 71,
+        "positiveRuns": 71,
+        "equalShortBps": -868,
+        "equalLongBps": 857,
+        "worstShortBps": -40015,
+        "longBps": -215,
+        "shortBps": 205
+      },
+      {
+        "key": "v2",
+        "long": 67,
+        "short": 71,
+        "positiveRuns": 71,
+        "equalShortBps": -1647,
+        "equalLongBps": 1636,
+        "worstShortBps": -45401,
+        "longBps": 223,
+        "shortBps": -233
+      },
+      {
+        "key": "net",
+        "long": 67,
+        "short": 76,
+        "positiveRuns": 76,
+        "equalShortBps": -1594,
+        "equalLongBps": 1584,
+        "worstShortBps": -45401,
+        "longBps": -194,
+        "shortBps": 184
+      }
+    ]
+  },
+  {
+    "source": "Twitch",
+    "hold": 6,
+    "floor": 10,
+    "trim": 0,
+    "runs": 42,
+    "pairs": 42,
+    "models": [
+      {
+        "key": "base",
+        "long": 19,
+        "short": 23,
+        "positiveRuns": 23,
+        "equalShortBps": 1035,
+        "equalLongBps": -1045,
+        "worstShortBps": -7853,
+        "longBps": -639,
+        "shortBps": 630
+      },
+      {
+        "key": "v2",
+        "long": 18,
+        "short": 24,
+        "positiveRuns": 24,
+        "equalShortBps": 442,
+        "equalLongBps": -452,
+        "worstShortBps": -8498,
+        "longBps": -266,
+        "shortBps": 256
+      },
+      {
+        "key": "net",
+        "long": 16,
+        "short": 26,
+        "positiveRuns": 26,
+        "equalShortBps": 1053,
+        "equalLongBps": -1062,
+        "worstShortBps": -8607,
+        "longBps": -746,
+        "shortBps": 737
+      }
+    ]
+  },
+  {
+    "source": "Twitch",
+    "hold": 6,
+    "floor": 0,
+    "trim": 1,
+    "runs": 39,
+    "pairs": 40,
+    "models": [
+      {
+        "key": "base",
+        "long": 15,
+        "short": 24,
+        "positiveRuns": 24,
+        "equalShortBps": -777,
+        "equalLongBps": 766,
+        "worstShortBps": -30012,
+        "longBps": -812,
+        "shortBps": 802
+      },
+      {
+        "key": "v2",
+        "long": 14,
+        "short": 21,
+        "positiveRuns": 20,
+        "equalShortBps": -628,
+        "equalLongBps": 618,
+        "worstShortBps": -30012,
+        "longBps": -454,
+        "shortBps": 444
+      },
+      {
+        "key": "net",
+        "long": 14,
+        "short": 24,
+        "positiveRuns": 24,
+        "equalShortBps": -173,
+        "equalLongBps": 163,
+        "worstShortBps": -15009,
+        "longBps": -715,
+        "shortBps": 706
+      }
+    ]
+  },
+  {
+    "source": "Synthetic",
+    "hold": 1,
+    "floor": 0,
+    "trim": 0,
+    "runs": 1,
+    "pairs": 8729,
+    "models": [
+      {
+        "key": "base",
+        "long": 4593,
+        "short": 4033,
+        "positiveRuns": 0,
+        "equalShortBps": -1473,
+        "equalLongBps": 1462,
+        "worstShortBps": -951993,
+        "longBps": -8,
+        "shortBps": -2
+      },
+      {
+        "key": "v2",
+        "long": 4364,
+        "short": 4263,
+        "positiveRuns": 1,
+        "equalShortBps": -1685,
+        "equalLongBps": 1674,
+        "worstShortBps": -951993,
+        "longBps": -12,
+        "shortBps": 2
+      },
+      {
+        "key": "net",
+        "long": 3823,
+        "short": 4841,
+        "positiveRuns": 1,
+        "equalShortBps": -2730,
+        "equalLongBps": 2718,
+        "worstShortBps": -1903981,
+        "longBps": -13,
+        "shortBps": 3
+      }
+    ]
+  },
+  {
+    "source": "Synthetic",
+    "hold": 1,
+    "floor": 10,
+    "trim": 0,
+    "runs": 1,
+    "pairs": 8727,
+    "models": [
+      {
+        "key": "base",
+        "long": 4592,
+        "short": 4033,
+        "positiveRuns": 0,
+        "equalShortBps": -1417,
+        "equalLongBps": 1406,
+        "worstShortBps": -951993,
+        "longBps": -8,
+        "shortBps": -2
+      },
+      {
+        "key": "v2",
+        "long": 4363,
+        "short": 4263,
+        "positiveRuns": 1,
+        "equalShortBps": -1629,
+        "equalLongBps": 1618,
+        "worstShortBps": -951993,
+        "longBps": -12,
+        "shortBps": 2
+      },
+      {
+        "key": "net",
+        "long": 3822,
+        "short": 4841,
+        "positiveRuns": 1,
+        "equalShortBps": -2617,
+        "equalLongBps": 2606,
+        "worstShortBps": -1903981,
+        "longBps": -13,
+        "shortBps": 3
+      }
+    ]
+  },
+  {
+    "source": "Synthetic",
+    "hold": 1,
+    "floor": 0,
+    "trim": 1,
+    "runs": 1,
+    "pairs": 8727,
+    "models": [
+      {
+        "key": "base",
+        "long": 4591,
+        "short": 4033,
+        "positiveRuns": 0,
+        "equalShortBps": -1473,
+        "equalLongBps": 1463,
+        "worstShortBps": -951993,
+        "longBps": -8,
+        "shortBps": -2
+      },
+      {
+        "key": "v2",
+        "long": 4364,
+        "short": 4261,
+        "positiveRuns": 1,
+        "equalShortBps": -1685,
+        "equalLongBps": 1675,
+        "worstShortBps": -951993,
+        "longBps": -12,
+        "shortBps": 2
+      },
+      {
+        "key": "net",
+        "long": 3823,
+        "short": 4839,
+        "positiveRuns": 1,
+        "equalShortBps": -2731,
+        "equalLongBps": 2719,
+        "worstShortBps": -1903981,
+        "longBps": -13,
+        "shortBps": 3
+      }
+    ]
+  },
+  {
+    "source": "Synthetic",
+    "hold": 6,
+    "floor": 0,
+    "trim": 0,
+    "runs": 1,
+    "pairs": 1453,
+    "models": [
+      {
+        "key": "base",
+        "long": 955,
+        "short": 498,
+        "positiveRuns": 1,
+        "equalShortBps": -14701,
+        "equalLongBps": 14684,
+        "worstShortBps": -10360594,
+        "longBps": -30,
+        "shortBps": 20
+      },
+      {
+        "key": "v2",
+        "long": 904,
+        "short": 549,
+        "positiveRuns": 1,
+        "equalShortBps": -9988,
+        "equalLongBps": 9973,
+        "worstShortBps": -5761445,
+        "longBps": -32,
+        "shortBps": 22
+      },
+      {
+        "key": "net",
+        "long": 898,
+        "short": 554,
+        "positiveRuns": 1,
+        "equalShortBps": -16564,
+        "equalLongBps": 16546,
+        "worstShortBps": -11472872,
+        "longBps": -31,
+        "shortBps": 21
+      }
+    ]
+  },
+  {
+    "source": "Synthetic",
+    "hold": 6,
+    "floor": 10,
+    "trim": 0,
+    "runs": 1,
+    "pairs": 1452,
+    "models": [
+      {
+        "key": "base",
+        "long": 954,
+        "short": 498,
+        "positiveRuns": 1,
+        "equalShortBps": -7576,
+        "equalLongBps": 7562,
+        "worstShortBps": -694235,
+        "longBps": -34,
+        "shortBps": 24
+      },
+      {
+        "key": "v2",
+        "long": 903,
+        "short": 549,
+        "positiveRuns": 1,
+        "equalShortBps": -6027,
+        "equalLongBps": 6014,
+        "worstShortBps": -450684,
+        "longBps": -35,
+        "shortBps": 25
+      },
+      {
+        "key": "net",
+        "long": 897,
+        "short": 554,
+        "positiveRuns": 1,
+        "equalShortBps": -8674,
+        "equalLongBps": 8660,
+        "worstShortBps": -899475,
+        "longBps": -35,
+        "shortBps": 26
+      }
+    ]
+  },
+  {
+    "source": "Synthetic",
+    "hold": 6,
+    "floor": 0,
+    "trim": 1,
+    "runs": 1,
+    "pairs": 1456,
+    "models": [
+      {
+        "key": "base",
+        "long": 912,
+        "short": 544,
+        "positiveRuns": 1,
+        "equalShortBps": -19212,
+        "equalLongBps": 19192,
+        "worstShortBps": -11284825,
+        "longBps": -20,
+        "shortBps": 10
+      },
+      {
+        "key": "v2",
+        "long": 846,
+        "short": 610,
+        "positiveRuns": 1,
+        "equalShortBps": -13567,
+        "equalLongBps": 13550,
+        "worstShortBps": -6129537,
+        "longBps": -21,
+        "shortBps": 11
+      },
+      {
+        "key": "net",
+        "long": 839,
+        "short": 617,
+        "positiveRuns": 1,
+        "equalShortBps": -21123,
+        "equalLongBps": 21103,
+        "worstShortBps": -12209056,
+        "longBps": -22,
+        "shortBps": 12
+      }
+    ]
+  }
+]

@@ -1,0 +1,30 @@
+.index-page{margin:52px auto 90px;max-width:1060px}
+.index-page h1{margin:15px 0}
+.ix-intro{font-size:19px;color:#dad9df;max-width:640px}
+.ix-columns{display:grid;grid-template-columns:1fr 1.18fr;gap:5%;align-items:start;margin:42px 0}
+.index-page p:not(.ix-intro){line-height:1.68;color:#b5b6bf;margin:14px 0}
+.ix-explain b,.ix-notes b{color:white}
+.ix-explain h2:not(:first-child){margin-top:34px}
+.ix-formula{font:600 clamp(18px,2.25vw,28px) var(--font-mono);color:#ff975e;margin:20px 0}
+.calculator{padding:clamp(16px,2vw,28px);scroll-margin:32px}
+.calculator h2{font-size:23px}
+.calculator p,.calculator button{font-size:13px}
+.ix-switches{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+.ix-switches button{color:var(--muted);border-radius:9px;padding:6px 10px;border:1px solid var(--line)}
+.ix-switches button[aria-pressed=true]{color:#ffa36d;background:#ff814e12;border-color:#ff814e70}
+.ix-inputs{display:grid;align-items:center;gap:8px;grid-template-columns:1fr 1.25fr 1.25fr 1fr;margin:8px 0;font-size:13px}
+.ix-inputs input{padding:9px 6px;color:white;background:#0c0c0f;border:1px solid #ffffff29;border-radius:8px;width:100%;min-width:0;font-family:var(--font-mono)}
+.ix-inputs span{overflow-wrap:anywhere}
+.ix-inputs span:last-child{text-align:right;font-family:var(--font-mono)}
+.ix-labels{color:var(--muted);font-size:12px}
+.ix-answer{border-top:1px solid var(--line);margin-top:22px;padding-top:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.ix-answer strong{display:block;color:var(--warm);font:600 34px var(--font-mono);overflow-wrap:anywhere}
+.ix-answer>div{max-width:100%}
+.ix-notes{max-width:740px}
+.ix-notes a{color:var(--warm)}
+@media(max-width:850px){.ix-columns{grid-template-columns:1fr;gap:22px;margin:28px 0}}
+@media(max-width:510px){.ix-inputs{grid-template-columns:1fr 1fr 1fr;font-size:12px}.ix-inputs>strong{grid-column:1/-1}.ix-labels span:first-child{display:none}}
+.ix-manual{padding:12px 0;border-block:1px solid var(--line);font-size:14px}
+.ix-manual select{border-radius:8px;padding:8px;background:#191a20;border:1px solid var(--line);font:inherit;color:white}
+.ix-manual summary,.ix-timer button{cursor:pointer;color:var(--warm)}
+.ix-timer{margin-top:16px;display:flex;gap:14px;align-items:center;font:13px var(--font-mono)}

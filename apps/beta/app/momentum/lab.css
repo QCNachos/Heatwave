@@ -1,0 +1,30 @@
+.mo{max-width:1040px;margin:55px auto 100px}
+.mo h1,.mo h2{margin:14px 0}
+.mo p,.mo small{display:block;color:#b5b5c1;line-height:1.65;margin:13px 0;max-width:810px}
+.mo>p{font-size:18px}
+.mo section{margin-top:58px}
+.mo-card{margin:24px 0;padding:clamp(14px,3vw,32px);border-radius:18px;border:1px solid #34343e;background:linear-gradient(130deg,#1b191b,#121319 55%)}
+.mo-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px}
+.mo-tabs button{padding:8px 13px;border:1px solid #383840;border-radius:9px;font-size:14px}
+.mo-tabs button[aria-pressed=true],.mo-tabs button:hover{color:#ffa06c;border-color:#d57d4b80;background:#ff884411}
+.mo-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:5%}
+.mo-stats{display:flex;gap:6%;font-size:13px;color:#c5c4ce;flex-wrap:wrap}
+.mo strong{display:block;color:white;font:550 clamp(15px,2vw,24px) var(--font-mono);margin-top:4px}
+.mo svg{width:100%;margin:12px 0 0}
+.mo summary,.mo a,.mo .accent{color:#ff9458;cursor:pointer}
+.mo details{margin-top:15px}
+.mo label{display:block;color:#bdbdc6;font-size:14px}
+.mo label b{float:right}
+.mo b{color:#fff}
+.mo input{width:100%;display:block;accent-color:var(--warm);margin:8px 0 17px}
+.mo-scroll{overflow-x:auto;margin-top:16px}
+.mo table{border-collapse:collapse;white-space:nowrap;text-align:right;width:100%;font:14px var(--font-mono)}
+.mo th,.mo td{padding:12px 9px;border-bottom:1px solid #ffffff14}
+.mo th{font:13px var(--font-sans);color:var(--muted)}
+.mo :is(th,td):first-child{text-align:left}
+.mo-fields{display:grid;grid-template-columns:1fr .8fr repeat(5,1fr);gap:8px;align-items:center}
+.mo-fields input{padding:9px;border-radius:6px;background:#0d0e12;border:1px solid #ffffff26;margin:4px 0}
+.mo-fields input:disabled{opacity:.4}
+.mo-row{padding-top:14px;border-top:1px solid var(--line)}
+.mo-card>div.accent{font-size:21px;cursor:auto}
+@media(max-width:760px){.mo-grid{display:block}.mo-fields{grid-template-columns:repeat(3,minmax(0,1fr))}.mo-fields b{grid-column:span 2}.mo-stats{gap:12px}.mo{margin-top:26px}.mo-grid details{margin-bottom:24px}.mo-tabs button{font-size:12px;padding:7px}}
