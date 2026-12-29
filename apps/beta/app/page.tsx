@@ -16,7 +16,7 @@ export default function Home(){
             <Link className="action" href="/streams"><Radio size={16}/> Make a call</Link>
             <Link className="secondary" href="/creator-index">Check the math <ArrowUpRight size={16}/></Link>
           </div>
-          <small>Free practice · No wallet required</small>
+          <small><Link href="/momentum" className="accent">Try Momentum V2 · Replay longs and shorts ↗</Link></small>
         </div>
         <IndexBoard home/>
       </div>

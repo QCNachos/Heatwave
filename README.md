@@ -1,5 +1,7 @@
 # Heatwave
 
+[Momentum V2](http://localhost:3000/momentum) adds an hourly index calculator, platform contributions and a paper long/short replay. Read the [methodology and historical checks](apps/beta/MOMENTUM.md).
+
 The [Creator Index](http://localhost:3000/creator-index) compares current Twitch viewers with the same live broadcast roughly 15 minutes earlier. **End ÷ start × 100**. A rise from 10,000 to 12,000 gives 120. Open a live row to audit the arithmetic. The [video panel](http://localhost:3000/social?platform=youtube) displays YouTube counters separately.
 
 The private calculator takes the equal-weight average of the selected platform scores. It accepts manually entered numbers for Twitch, YouTube, Instagram, TikTok and Facebook. Neither an example nor missing data can set a public reading. [Measurement notes](SOCIAL_DATA.md) cover permissions and limitations. No login, API keys, wallet or payments are needed for the social pilot.
@@ -120,6 +122,7 @@ python apps/beta/tests/social.py http://127.0.0.1:3000
 python apps/beta/tests/streams.py http://127.0.0.1:3000
 python apps/beta/tests/profiles.py http://127.0.0.1:3000
 python apps/beta/tests/momentum.py http://127.0.0.1:3000
+python apps/beta/tests/momentum_v2.py http://127.0.0.1:3000
 python apps/beta/tests/creator_index.py http://127.0.0.1:3000
 # Separately, against the refreshed pilot configuration only
 python apps/beta/tests/pilot.py http://127.0.0.1:3000

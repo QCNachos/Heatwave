@@ -6,6 +6,7 @@ export default function Guide() {
   return <main className="article">
     <span className="eyebrow">Heatwave guide</span>
     <h1>How Heatwave works</h1>
+    <p>Try <Link href="/momentum">Momentum V2</Link> to compare hourly activity, adjust platform weights and replay both sides of a paper trade.</p>
     <p>Start with the <Link href="/creator-index">Creator Index</Link>. Divide the current Twitch audience by the count 15 minutes ago and multiply by 100. A reading of 110 means the audience grew by 10%. The calculator lets you check both single and multi-platform examples.</p>
     <p>Explore <Link href="/streams">live audiences</Link> to predict the next 15 minutes. Use <Link href="/social?platform=youtube">YouTube history</Link> to inspect individual video counters separately.</p>
     <h2>Separate article simulator</h2>
